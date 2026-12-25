@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name" translatable="false">Dishly</string>
+    <string name="splash_get_started">Get Started</string>
+    <string name="splash_login_prompt">Already a member? 
+        <u>Login</u></string>
+    <string name="registration_title">Sign up</string>
+    <string name="login_title">Login</string>
+    <string name="registration_pending">The sign-up screen has not been implemented yet.</string>
+    <string name="login_pending">The login screen has not been implemented yet.</string>
+    <string name="action_close">Close</string>
+</resources>

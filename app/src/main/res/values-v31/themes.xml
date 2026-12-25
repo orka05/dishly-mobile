@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Dishly.Splash" parent="Base.Theme.Dishly.Splash">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/dishly_logo</item>
+    </style>
+</resources>

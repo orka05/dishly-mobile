@@ -1,0 +1,10 @@
+<resources>
+    <string name="splash_get_started">Započni</string>
+    <string name="splash_login_prompt">Već imaš nalog? 
+        <u>Prijavi se</u></string>
+    <string name="registration_title">Registracija</string>
+    <string name="login_title">Prijava</string>
+    <string name="registration_pending">Ekran za registraciju još nije implementiran.</string>
+    <string name="login_pending">Ekran za prijavu još nije implementiran.</string>
+    <string name="action_close">Zatvori</string>
+</resources>

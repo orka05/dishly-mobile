@@ -1,0 +1,21 @@
+<resources 
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Dishly" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    </style>
+    <style name="Theme.Dishly" parent="Base.Theme.Dishly" />
+    <style name="Base.Theme.Dishly.Splash" parent="Theme.Material3.Light.NoActionBar">
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="colorPrimary">@color/dishly_primary</item>
+        <item name="colorOnPrimary">@color/splash_text</item>
+        <item name="colorSurface">@color/splash_background</item>
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Dishly.Splash" parent="Base.Theme.Dishly.Splash" />
+</resources>
