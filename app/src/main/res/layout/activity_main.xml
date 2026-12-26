@@ -16,6 +16,16 @@
         android:minHeight="@dimen/splash_min_content_height"
         android:paddingStart="@dimen/splash_horizontal_padding"
         android:paddingEnd="@dimen/splash_horizontal_padding">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_catalog"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/catalog_title"
+            android:textColor="@color/catalog_action"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/brand_center"
             android:layout_width="wrap_content"

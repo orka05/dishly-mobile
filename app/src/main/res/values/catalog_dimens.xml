@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="catalog_margin">16dp</dimen>
+    <dimen name="catalog_heading">26sp</dimen>
+</resources>

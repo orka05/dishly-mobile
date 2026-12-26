@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:name=".CatalogEmulatorApp"
+        android:usesCleartextTraffic="true">
+        <!-- Only the local ADB shell can launch the test account selector. -->
+        <activity
+            android:name=".CatalogEmulatorLogin"
+            android:permission="android.permission.DUMP"
+            android:exported="true" />
+    </application>
+</manifest>
