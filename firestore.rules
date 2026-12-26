@@ -1,0 +1,70 @@
+rules_version = '2';
+// catalog/{id}: group, name, folded, active, updatedAt, suggestionId (nullable).
+// catalogNames/{group:name.lower()}: itemId. Keep the reservation while archived.
+// catalogSuggestions/{id}: trusted input from 3.3 (name, group, detail, itemId=null).
+// Optional usage summaries are maintained by trusted code, never by this client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    function item(id) { return /databases/$(database)/documents/catalog/$(id); }
+    function proposal(id) { return /databases/$(database)/documents/catalogSuggestions/$(id); }
+    function key(d) { return d.group + ':' + d.folded; }
+    function reservation(d) { return /databases/$(database)/documents/catalogNames/$(key(d)); }
+    function validId(id) { return id is string && id.matches('[A-Za-z0-9_-]{1,128}'); }
+
+    function validItem(d, id) {
+      return validId(id)
+        && d.group in ['meal','dish','diet','ingredient','allergen']
+        && d.name is string && d.name.size() <= 60
+        && d.name.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} '&(),.-]*")
+        && !d.name.matches('.*(  | $).*')
+        // Firestore lower() folds ASCII only. Validate the client key with Unicode
+        // case-insensitive matching. The alphabet excludes backslashes and uppercase.
+        && d.folded is string && d.folded.size() <= 60
+        && d.folded.matches("[\\p{Ll}\\p{Lo}\\p{N} '&(),.-]+")
+        && d.name.matches('(?i)\\Q' + d.folded + '\\E')
+        && d.active is bool && d.updatedAt == request.time
+        && getAfter(reservation(d)).data.itemId == id;
+    }
+
+    function validSource(d, id) {
+      return d.suggestionId == null || (validId(d.suggestionId)
+        && d.group != 'allergen'
+        && get(proposal(d.suggestionId)).data.group == d.group
+        && get(proposal(d.suggestionId)).data.itemId == null
+        && getAfter(proposal(d.suggestionId)).data.itemId == id);
+    }
+
+    match /catalog/{id} {
+      // Registered users may resolve saved references. Listing archived items is admin-only.
+      allow get: if signedIn();
+      allow list: if admin() || (signedIn() && resource.data.active == true);
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['group','name','folded','active','updatedAt','suggestionId'])
+        && request.resource.data.active == true
+        && validItem(request.resource.data, id) && validSource(request.resource.data, id);
+      allow update: if admin() && validItem(request.resource.data, id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','folded','active','updatedAt'])
+        && (key(resource.data) == key(request.resource.data) || !existsAfter(reservation(resource.data)));
+      allow delete: if false;
+    }
+
+    match /catalogNames/{nameKey} {
+      allow get: if admin();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['itemId'])
+        && validId(request.resource.data.itemId)
+        && key(getAfter(item(request.resource.data.itemId)).data) == nameKey;
+      allow delete: if admin() && key(getAfter(item(resource.data.itemId)).data) != nameKey;
+    }
+
+    match /catalogSuggestions/{id} {
+      allow read: if admin();
+      // Only link an existing proposal to a newly created item. Decisions belong to 3.3.
+      allow update: if admin() && resource.data.itemId == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['itemId'])
+        && validId(request.resource.data.itemId) && !exists(item(request.resource.data.itemId))
+        && getAfter(item(request.resource.data.itemId)).data.suggestionId == id;
+    }
+  }
+}

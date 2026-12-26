@@ -1,0 +1,88 @@
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView
+                style="@style/CatalogText.Bold.Title"
+                android:id="@+id/title"
+                android:layout_width="0dp"
+                android:layout_weight="1" />
+            <ImageButton
+                android:id="@+id/close"
+                style="@style/CatalogIcon"
+                android:src="@drawable/catalog_cancel"
+                android:contentDescription="@string/action_close" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/detail"
+            style="@style/CatalogText"
+            android:layout_marginTop="8dp" />
+        <TextView
+            android:id="@+id/group_label" style="@style/CatalogText.Bold"
+            android:text="@string/catalog_group"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/group" />
+        <Spinner
+            android:id="@+id/group"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/input"
+            style="@style/CatalogInput"
+            android:layout_marginTop="12dp"
+            android:hint="@string/catalog_name"
+            app:placeholderText="@string/catalog_hint">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences"
+                android:imeOptions="actionDone" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView
+            android:id="@+id/notice"
+            style="@style/CatalogText"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:background="@color/catalog_bg"
+            android:padding="12dp"
+            android:drawablePadding="8dp"
+            app:drawableStartCompat="@drawable/catalog_info" />
+        <TextView
+            android:id="@+id/error"
+            style="@style/CatalogText"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/catalog_delete"
+            android:accessibilityLiveRegion="polite" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cancel"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/catalog_line"
+                app:cornerRadius="16dp"
+                android:layout_marginEnd="8dp"
+                android:textColor="@color/splash_secondary_text"
+                style="@style/CatalogLink"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/catalog_cancel" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save"
+                style="@style/CatalogButton"
+                android:layout_width="0dp"
+                android:layout_weight="1.5" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

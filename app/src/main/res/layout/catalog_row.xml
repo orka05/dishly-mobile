@@ -1,0 +1,47 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/catalog_line" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/item_name" style="@style/CatalogText.Bold"
+                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/item_detail"
+                style="@style/CatalogText" />
+            <TextView
+                android:id="@+id/item_updated"
+                style="@style/CatalogText"
+                android:textSize="12sp" />
+        </LinearLayout>
+        <ImageButton
+            android:id="@+id/edit"
+            style="@style/CatalogIcon"
+            android:contentDescription="@string/catalog_changes"
+            android:src="@drawable/catalog_edit" />
+        <ImageButton
+            android:id="@+id/remove"
+            style="@style/CatalogIcon"
+            android:contentDescription="@string/catalog_delete"
+            android:src="@drawable/catalog_trash" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/restore"
+            style="@style/CatalogLink"
+            android:text="@string/catalog_undelete" />
+    </LinearLayout>
+</LinearLayout>

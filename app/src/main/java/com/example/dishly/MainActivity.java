@@ -1,6 +1,8 @@
 package com.example.dishly;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -8,6 +10,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.dishly.catalog.data.AdminAccess;
+import com.example.dishly.catalog.ui.CatalogActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MainActivity extends AppCompatActivity {
@@ -27,6 +31,10 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        View catalog = findViewById(R.id.open_catalog);
+        new AdminAccess(getApplication()).observe(this, access ->
+                catalog.setVisibility(access == AdminAccess.State.ALLOWED ? View.VISIBLE : View.GONE));
+        catalog.setOnClickListener(view -> startActivity(new Intent(this, CatalogActivity.class)));
         findViewById(R.id.get_started_button).setOnClickListener(
                 view -> showPendingScreen(R.string.registration_title, R.string.registration_pending));
         findViewById(R.id.login_button)
