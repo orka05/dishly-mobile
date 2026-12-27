@@ -1,6 +1,7 @@
 package com.dishly;
 
 import com.google.firebase.FirebaseApp;
+import com.dishly.auth.ui.PasswordDialog;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -18,7 +19,11 @@ import java.util.Locale;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.replaceText;
+import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
+import static org.hamcrest.Matchers.not;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -61,13 +66,39 @@ public class ExampleInstrumentedTest {
     }
 
     @Test
-    public void splashActionsExplainThatAuthenticationIsPending() {
+    public void splashOpensAccountFormsAndValidatesInput() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             onView(withId(R.id.get_started_button)).perform(click());
-            onView(withText(R.string.registration_pending)).check(matches(isDisplayed()));
-            onView(withText(R.string.action_close)).perform(click());
+            onView(withId(R.id.auth_title)).check(matches(withText(R.string.registration_title)));
+            onView(withId(R.id.account_name)).perform(replaceText("Test_1"));
+            onView(withId(R.id.account_email)).perform(replaceText("test@example.com"));
+            onView(withId(R.id.account_password)).perform(replaceText("invalid"));
+            onView(withId(R.id.auth_submit)).check(matches(not(isEnabled())));
+            onView(withId(R.id.account_password)).perform(replaceText("valid123"));
+            onView(withId(R.id.auth_submit)).check(matches(isEnabled()));
+            scenario.recreate();
+            onView(withId(R.id.auth_title)).check(matches(withText(R.string.registration_title)));
+            onView(withId(R.id.auth_switch)).perform(click());
+            onView(withId(R.id.account_password)).check(matches(withText("")));
+            onView(withId(R.id.auth_back)).perform(click());
             onView(withId(R.id.login_button)).perform(click());
-            onView(withText(R.string.login_pending)).check(matches(isDisplayed()));
+            onView(withId(R.id.auth_title)).check(matches(withText(R.string.login_title)));
+        }
+    }
+
+    @Test
+    public void passwordDialogsStartWithCurrentPasswordAndValidateResetEmail() {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            scenario.onActivity(activity -> PasswordDialog.open(activity.getSupportFragmentManager(), null));
+            onView(withId(R.id.password_prompt)).inRoot(isDialog()).check(matches(withText(R.string.password_current)));
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
+            scenario.onActivity(activity -> PasswordDialog.open(activity.getSupportFragmentManager(), "test@example.com"));
+            onView(withId(R.id.password_input)).inRoot(isDialog()).check(matches(withText("test@example.com")));
+            onView(withId(R.id.password_input)).inRoot(isDialog()).perform(replaceText("invalid"));
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
+            onView(withText(R.string.auth_invalid_email)).inRoot(isDialog()).check(matches(isDisplayed()));
+            scenario.recreate();
+            onView(withId(R.id.password_prompt)).inRoot(isDialog()).check(matches(withText(R.string.auth_email)));
         }
     }
 
