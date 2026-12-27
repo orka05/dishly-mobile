@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/account_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <include layout="@layout/activity_main" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/account_panel" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/splash_horizontal_padding" android:paddingEnd="@dimen/splash_horizontal_padding"
+            android:paddingBottom="12dp">
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/auth_back" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/auth_back" app:srcCompat="?attr/homeAsUpIndicator"
+                app:tint="@color/splash_text" />
+            <TextView android:id="@+id/auth_title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                android:textSize="28sp" android:textColor="@color/splash_text"
+                app:fontFamily="@font/dm_sans_bold" />
+            <TextView android:id="@+id/auth_info" style="@style/AuthLabel" />
+            <TextView android:id="@+id/name_label" style="@style/AuthLabel"
+                android:labelFor="@id/account_name" android:text="@string/auth_name" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/name_box" style="@style/AuthBox">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/account_name" style="@style/AuthInput"
+                    android:inputType="textNoSuggestions" android:autofillHints="newUsername" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:id="@+id/email_label" style="@style/AuthLabel"
+                android:labelFor="@id/account_email" android:text="@string/auth_email" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/email_box" style="@style/AuthBox">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/account_email" style="@style/AuthInput"
+                    android:inputType="textEmailAddress" android:autofillHints="emailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:id="@+id/password_label" style="@style/AuthLabel"
+                android:labelFor="@id/account_password" android:text="@string/auth_password" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/password_box" style="@style/AuthBox" app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/account_password" style="@style/AuthInput" android:saveEnabled="false"
+                    android:inputType="textPassword" android:autofillHints="password" android:imeOptions="actionDone" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/forgot_password" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="end" android:visibility="gone"
+                android:text="@string/forgot_password" android:textColor="@color/splash_secondary_text"
+                app:fontFamily="@font/dm_sans_medium" />
+            <TextView android:id="@+id/auth_notice" style="@style/AuthLabel"
+                android:accessibilityLiveRegion="polite" android:textColor="?attr/colorError" />
+            <ProgressBar android:id="@+id/auth_progress" android:layout_width="32dp" android:layout_height="32dp"
+                android:layout_gravity="center_horizontal" android:layout_marginTop="16dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/auth_submit" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:minHeight="@dimen/splash_button_height"
+                android:insetTop="0dp" android:insetBottom="0dp" android:textAllCaps="false"
+                app:fontFamily="@font/dm_sans_medium" app:cornerRadius="@dimen/splash_button_corner_radius" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/resend" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/splash_text" android:text="@string/auth_resend" />
+            <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/auth_switch" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/splash_secondary_text" android:textAllCaps="false" app:fontFamily="@font/dm_sans" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

@@ -1,0 +1,29 @@
+<resources>
+    <style name="AuthLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">@color/splash_text</item>
+        <item name="fontFamily">@font/dm_sans_bold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="AuthBox" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundColor">@android:color/white</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+    <style name="AuthInput" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/splash_button_height</item>
+        <item name="android:singleLine">true</item>
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="android:textColor">@color/splash_text</item>
+    </style>
+</resources>
