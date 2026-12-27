@@ -5,7 +5,8 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class AccountInputTest {
-    @Test public void namesAreCaseInsensitiveAndSafeDocumentIds() {
+    @Test
+    public void namesAreCaseInsensitiveAndSafeDocumentIds() {
         assertEquals("ana.3_", AccountInput.key(" Ana.3_ "));
         assertTrue(AccountInput.validName("Ana"));
         assertFalse(AccountInput.validName("ab"));
@@ -14,7 +15,8 @@ public class AccountInputTest {
         assertFalse(AccountInput.validName("1234567890123456789012345678901"));
     }
 
-    @Test public void passwordRequiresLengthLetterAndDigit() {
+    @Test
+    public void passwordRequiresLengthLetterAndDigit() {
         assertTrue(AccountInput.validPassword("abcd1234"));
         assertFalse(AccountInput.validPassword("abc1234"));
         assertFalse(AccountInput.validPassword("abcdefgh"));

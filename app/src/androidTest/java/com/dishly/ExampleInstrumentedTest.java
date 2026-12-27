@@ -2,6 +2,9 @@ package com.dishly;
 
 import com.google.firebase.FirebaseApp;
 import com.dishly.auth.ui.PasswordDialog;
+import com.dishly.auth.ui.LoginFragment;
+import com.dishly.auth.ui.RegisterFragment;
+import com.dishly.auth.ui.WelcomeFragment;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -78,11 +81,20 @@ public class ExampleInstrumentedTest {
             onView(withId(R.id.auth_submit)).check(matches(isEnabled()));
             scenario.recreate();
             onView(withId(R.id.auth_title)).check(matches(withText(R.string.registration_title)));
+                scenario.onActivity(activity -> assertEquals(RegisterFragment.class, activity.getSupportFragmentManager()
+                    .findFragmentById(R.id.screen_container).getClass()));
             onView(withId(R.id.auth_switch)).perform(click());
+                onView(withId(R.id.account_email)).check(matches(withText("test@example.com")));
             onView(withId(R.id.account_password)).check(matches(withText("")));
             onView(withId(R.id.auth_back)).perform(click());
             onView(withId(R.id.login_button)).perform(click());
             onView(withId(R.id.auth_title)).check(matches(withText(R.string.login_title)));
+                scenario.onActivity(activity -> assertEquals(LoginFragment.class, activity.getSupportFragmentManager()
+                    .findFragmentById(R.id.screen_container).getClass()));
+                androidx.test.espresso.Espresso.pressBack();
+                onView(withId(R.id.get_started_button)).check(matches(isDisplayed()));
+                scenario.onActivity(activity -> assertEquals(WelcomeFragment.class, activity.getSupportFragmentManager()
+                    .findFragmentById(R.id.screen_container).getClass()));
         }
     }
 
@@ -92,7 +104,8 @@ public class ExampleInstrumentedTest {
             scenario.onActivity(activity -> PasswordDialog.open(activity.getSupportFragmentManager(), null));
             onView(withId(R.id.password_prompt)).inRoot(isDialog()).check(matches(withText(R.string.password_current)));
             onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
-            scenario.onActivity(activity -> PasswordDialog.open(activity.getSupportFragmentManager(), "test@example.com"));
+            scenario.onActivity(
+                    activity -> PasswordDialog.open(activity.getSupportFragmentManager(), "test@example.com"));
             onView(withId(R.id.password_input)).inRoot(isDialog()).check(matches(withText("test@example.com")));
             onView(withId(R.id.password_input)).inRoot(isDialog()).perform(replaceText("invalid"));
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());

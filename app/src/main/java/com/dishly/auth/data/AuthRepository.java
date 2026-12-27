@@ -14,7 +14,9 @@ public final class AuthRepository {
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-    public FirebaseUser current() { return auth.getCurrentUser(); }
+    public FirebaseUser current() {
+        return auth.getCurrentUser();
+    }
 
     public Task<Void> login(String email, String password) {
         return auth.signInWithEmailAndPassword(email, password).onSuccessTask(result -> Tasks.forResult(null));
@@ -37,8 +39,10 @@ public final class AuthRepository {
         DocumentReference account = profile(user);
         DocumentReference key = db.collection("usernames").document(AccountInput.key(name));
         return db.runTransaction(transaction -> {
-            if (transaction.get(account).exists()) return true;
-            if (transaction.get(key).exists()) return false;
+            if (transaction.get(account).exists())
+                return true;
+            if (transaction.get(key).exists())
+                return false;
             transaction.set(account, Collections.singletonMap("username", name));
             transaction.set(key, Collections.singletonMap("uid", user.getUid()));
             return true;
@@ -68,5 +72,7 @@ public final class AuthRepository {
         return user.updatePassword(password);
     }
 
-    public void logout() { auth.signOut(); }
+    public void logout() {
+        auth.signOut();
+    }
 }

@@ -3,7 +3,9 @@ package com.dishly.catalog.ui;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -14,15 +16,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.annotation.NonNull;
+import androidx.appcompat.view.ContextThemeWrapper;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.dishly.R;
 import com.dishly.auth.data.AdminAccess;
+import com.dishly.auth.ui.AuthViewModel;
 import com.dishly.catalog.data.CatalogItem;
 import com.dishly.catalog.data.CatalogItem.Group;
 import com.dishly.catalog.data.Suggestion;
@@ -37,7 +38,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-public final class CatalogActivity extends AppCompatActivity {
+public final class CatalogFragment extends Fragment {
     private static final int[] CARDS = {R.id.types, R.id.categories, R.id.allergens};
     private static final int[] COUNTS = {R.id.types_count, R.id.categories_count, R.id.allergens_count};
     private static final int[] TITLES = {R.string.catalog_types, R.string.catalog_categories,
@@ -57,26 +58,19 @@ public final class CatalogActivity extends AppCompatActivity {
     private boolean allowed;
 
     @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_catalog);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightStatusBars(true);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightNavigationBars(true);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.catalog_root), (v, insets) -> {
-            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
-            return insets;
-        });
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle state) {
+        ContextThemeWrapper theme = new ContextThemeWrapper(requireContext(), R.style.Theme_Dishly_Catalog);
+        return inflater.cloneInContext(theme).inflate(R.layout.fragment_catalog, parent, false);
+    }
+
+    @Override public void onViewCreated(@NonNull View view, Bundle state) {
+        AuthViewModel navigation = new ViewModelProvider(requireActivity()).get(AuthViewModel.class);
         model = new ViewModelProvider(this).get(CatalogViewModel.class);
-        editor = new CatalogDialog(this, model);
-        findViewById(R.id.back).setOnClickListener(v -> finish());
+        editor = new CatalogDialog(view.getContext(), model);
+        findViewById(R.id.back).setOnClickListener(v -> navigation.back());
         findViewById(R.id.retry).setOnClickListener(v -> model.access.check(true));
         bindControls();
-        model.access.observe(this, access -> {
+        model.access.observe(getViewLifecycleOwner(), access -> {
             allowed = access == AdminAccess.State.ALLOWED;
             if (allowed) {
                 model.start();
@@ -90,12 +84,16 @@ public final class CatalogActivity extends AppCompatActivity {
                 show(R.id.failure, access == AdminAccess.State.ERROR);
                 label(R.id.failure, R.string.catalog_failure);
                 if (access == AdminAccess.State.DENIED) {
-                    Toast.makeText(this, R.string.catalog_denied, Toast.LENGTH_SHORT).show();
-                    finish();
+                    Toast.makeText(requireContext(), R.string.catalog_denied, Toast.LENGTH_SHORT).show();
+                    navigation.back();
                 }
             }
         });
-        model.changes.observe(this, ignored -> render());
+        model.changes.observe(getViewLifecycleOwner(), ignored -> render());
+    }
+
+    private <T extends View> T findViewById(int id) {
+        return requireView().findViewById(id);
     }
 
     private void bindControls() {
@@ -176,14 +174,14 @@ public final class CatalogActivity extends AppCompatActivity {
         if (model.saved) {
             model.saved = false;
             resetControls();
-            Toast.makeText(this, R.string.catalog_saved, Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.catalog_saved, Toast.LENGTH_SHORT).show();
         }
         for (Section tab : Section.values()) {
             int index = tab.ordinal();
             MaterialCardView card = findViewById(CARDS[index]);
             boolean selected = model.section == tab;
             card.setSelected(selected);
-            card.setStrokeColor(getColor(selected ? R.color.catalog_action : R.color.catalog_line));
+            card.setStrokeColor(requireContext().getColor(selected ? R.color.catalog_action : R.color.catalog_line));
             card.setStrokeWidth(Math.round(getResources().getDisplayMetrics().density * (selected ? 2 : 1)));
             label(COUNTS[index], String.valueOf(model.count(tab)));
         }
@@ -210,10 +208,10 @@ public final class CatalogActivity extends AppCompatActivity {
         findViewById(R.id.previous).setEnabled(start > 0);
         findViewById(R.id.next).setEnabled(end < data.size());
         label(R.id.page, getString(R.string.catalog_page, start + 1, end, data.size()));
-        DateFormat date = android.text.format.DateFormat.getDateFormat(this);
+        DateFormat date = android.text.format.DateFormat.getDateFormat(requireContext());
         for (int i = start; i < end; i++) {
             CatalogItem item = data.get(i);
-            View row = getLayoutInflater().inflate(R.layout.catalog_row, rows, false);
+            View row = LayoutInflater.from(rows.getContext()).inflate(R.layout.catalog_row, rows, false);
             ((TextView) row.findViewById(R.id.item_name)).setText(item.name);
             List<String> info = new ArrayList<>();
             if (model.section == Section.TYPES) info.add(getString(GROUPS[item.group.ordinal()]));
@@ -249,7 +247,7 @@ public final class CatalogActivity extends AppCompatActivity {
             Suggestion option = options.get(i);
             names[i] = option.name + " · " + getString(GROUPS[option.group.ordinal()]);
         }
-        choices = new MaterialAlertDialogBuilder(this)
+        choices = new MaterialAlertDialogBuilder(requireView().getContext())
                 .setTitle(R.string.catalog_suggestions)
                 .setItems(names, (dialog, which) -> {
                     model.choosing = false;
@@ -299,11 +297,20 @@ public final class CatalogActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStop() {
+    public void onStop() {
         allowed = false;
         show(R.id.content, false);
         model.stop();
         dismissDialogs();
         super.onStop();
+    }
+
+    @Override public void onDestroyView() {
+        editor = null;
+        choices = null;
+        filter = null;
+        search = null;
+        deleted = null;
+        super.onDestroyView();
     }
 }

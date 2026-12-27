@@ -1,5 +1,6 @@
 package com.dishly.catalog.ui;
 
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
@@ -17,14 +18,14 @@ import com.dishly.catalog.ui.CatalogViewModel.Action;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 final class CatalogDialog {
-    private final CatalogActivity activity;
+    private final Context context;
     private final CatalogViewModel model;
     private AlertDialog dialog;
     private View form;
     private int submitText;
 
-    CatalogDialog(CatalogActivity activity, CatalogViewModel model) {
-        this.activity = activity;
+    CatalogDialog(Context context, CatalogViewModel model) {
+        this.context = context;
         this.model = model;
     }
 
@@ -45,8 +46,7 @@ final class CatalogDialog {
     }
 
     private void create() {
-        form = activity.getLayoutInflater().inflate(R.layout.dialog_catalog,
-                activity.findViewById(android.R.id.content), false);
+        form = View.inflate(context, R.layout.dialog_catalog, null);
         TextView title = form.findViewById(R.id.title);
         TextView detail = form.findViewById(R.id.detail);
         TextView notice = form.findViewById(R.id.notice);
@@ -57,8 +57,8 @@ final class CatalogDialog {
         groups.setVisibility(pickGroup ? View.VISIBLE : View.GONE);
         form.findViewById(R.id.group_label).setVisibility(groups.getVisibility());
         if (pickGroup) {
-            CatalogActivity.setup(groups, new String[]{activity.getString(R.string.catalog_meal),
-                    activity.getString(R.string.catalog_dish), activity.getString(R.string.catalog_diet)},
+                CatalogFragment.setup(groups, new String[]{context.getString(R.string.catalog_meal),
+                    context.getString(R.string.catalog_dish), context.getString(R.string.catalog_diet)},
                     i -> model.group = Group.values()[i]);
             groups.setSelection(model.group.ordinal());
         }
@@ -67,33 +67,33 @@ final class CatalogDialog {
         notice.setVisibility(model.action == Action.EDIT ? View.VISIBLE : View.GONE);
         switch (model.action) {
             case ADD:
-                title.setText(CatalogActivity.ADD[CatalogViewModel.sectionOf(model.group).ordinal()]);
+                title.setText(CatalogFragment.ADD[CatalogViewModel.sectionOf(model.group).ordinal()]);
                 detail.setText(R.string.catalog_unique);
                 submitText = R.string.catalog_save;
                 if (model.source != null) {
-                    String group = activity.getString(CatalogActivity.GROUPS[model.group.ordinal()]);
+                    String group = context.getString(CatalogFragment.GROUPS[model.group.ordinal()]);
                     detail.setText(model.source.detail == null ? group : group + " · " + model.source.detail);
                     submitText = R.string.catalog_accept;
                 }
                 break;
             case EDIT:
-                title.setText(activity.getString(R.string.catalog_edit, model.original.name));
-                detail.setText(CatalogActivity.GROUPS[model.group.ordinal()]);
+                title.setText(context.getString(R.string.catalog_edit, model.original.name));
+                detail.setText(CatalogFragment.GROUPS[model.group.ordinal()]);
                 notice.setText(R.string.catalog_linked);
                 if (model.original.usageCount != null) {
-                    notice.append("\n" + activity.getString(R.string.catalog_linked_count, model.original.usageCount));
+                    notice.append("\n" + context.getString(R.string.catalog_linked_count, model.original.usageCount));
                 }
                 submitText = R.string.catalog_changes;
                 break;
             case DELETE:
                 title.setCompoundDrawablesWithIntrinsicBounds(R.drawable.catalog_warningcircle, 0, 0, 0);
-                title.setText(activity.getString(R.string.catalog_delete_title, model.original.name));
+                title.setText(context.getString(R.string.catalog_delete_title, model.original.name));
                 detail.setText(R.string.catalog_delete_body);
-                save.setBackgroundTintList(ColorStateList.valueOf(activity.getColor(R.color.catalog_delete)));
+                save.setBackgroundTintList(ColorStateList.valueOf(context.getColor(R.color.catalog_delete)));
                 submitText = R.string.catalog_delete;
                 break;
             case RESTORE:
-                title.setText(activity.getString(R.string.catalog_restore_title, model.original.name));
+                title.setText(context.getString(R.string.catalog_restore_title, model.original.name));
                 detail.setText(R.string.catalog_restore_body);
                 submitText = R.string.catalog_undelete;
                 break;
@@ -101,7 +101,7 @@ final class CatalogDialog {
         EditText name = form.findViewById(R.id.name);
         name.setText(model.draft);
         name.setSelection(name.length());
-        CatalogActivity.watch(name, value -> model.draft = value);
+        CatalogFragment.watch(name, value -> model.draft = value);
         name.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_DONE) return false;
             model.submit();
@@ -111,9 +111,9 @@ final class CatalogDialog {
         form.findViewById(R.id.close).setOnClickListener(v -> dialog.cancel());
         form.findViewById(R.id.cancel).setOnClickListener(v -> dialog.cancel());
         GradientDrawable surface = new GradientDrawable();
-        surface.setColor(activity.getColor(R.color.white));
-        surface.setCornerRadius(16 * activity.getResources().getDisplayMetrics().density);
-        dialog = new MaterialAlertDialogBuilder(activity)
+        surface.setColor(context.getColor(R.color.white));
+        surface.setCornerRadius(16 * context.getResources().getDisplayMetrics().density);
+        dialog = new MaterialAlertDialogBuilder(context)
                 .setBackground(surface)
                 .setView(form)
                 .setOnCancelListener(ignored -> {

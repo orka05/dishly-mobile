@@ -1,6 +1,7 @@
 <resources>
     <string name="splash_get_started">Započni</string>
     <string name="splash_login_prompt">Već imaš nalog? 
+        
         <u>Prijavi se</u></string>
     <string name="registration_title">Registracija</string>
     <string name="login_title">Prijava</string>
@@ -11,7 +12,8 @@
     <string name="auth_create">Kreiraj nalog</string>
     <string name="auth_login">Prijavi se</string>
     <string name="auth_logout">Odjavi se</string>
-    <string name="auth_signup_prompt">Nemaš nalog? <u>Registruj se</u></string>
+    <string name="auth_signup_prompt">Nemaš nalog? 
+        <u>Registruj se</u></string>
     <string name="auth_invalid_name">Unesi 3–30 znakova: engleska slova, cifre, tačke ili donje crte. Imena koja počinju i završavaju se sa __ su rezervisana.</string>
     <string name="auth_invalid_email">Unesi ispravnu imejl adresu.</string>
     <string name="auth_invalid_password">Unesi 8–72 znaka, bar jedno englesko slovo i jednu cifru.</string>
@@ -34,7 +36,8 @@
     <string name="auth_welcome">Dobro došli, %1$s!</string>
     <string name="auth_retry">Pokušaj ponovo</string>
     <string name="change_password">Promeni lozinku</string>
-    <string name="forgot_password"><u>Zaboravljena lozinka?</u></string>
+    <string name="forgot_password">
+        <u>Zaboravljena lozinka?</u></string>
     <string name="reset_password">Resetovanje lozinke</string>
     <string name="reset_send">Pošalji link</string>
     <string name="reset_result">Ako postoji nalog sa ovom adresom, potraži link za resetovanje u prijemnom sandučetu i neželjenoj pošti.</string>

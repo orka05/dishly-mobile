@@ -17,7 +17,9 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 
 public final class PasswordViewModel extends ViewModel {
-    enum Step { EMAIL, CURRENT, NEW, SENT, CHANGED }
+    enum Step {
+        EMAIL, CURRENT, NEW, SENT, CHANGED
+    }
 
     private final AuthRepository repository = new AuthRepository();
     private final MutableLiveData<Step> step = new MutableLiveData<>();
@@ -26,12 +28,14 @@ public final class PasswordViewModel extends ViewModel {
     int error;
 
     LiveData<Step> start(boolean reset) {
-        if (step.getValue() == null) step.setValue(reset ? Step.EMAIL : Step.CURRENT);
+        if (step.getValue() == null)
+            step.setValue(reset ? Step.EMAIL : Step.CURRENT);
         return step;
     }
 
     void submit(String input, boolean serbian) {
-        if (busy) return;
+        if (busy)
+            return;
         Step current = step.getValue();
         FirebaseUser user = repository.current();
         Task<Void> request;
@@ -61,7 +65,8 @@ public final class PasswordViewModel extends ViewModel {
                 }
                 request = repository.changePassword(verifiedUser, input);
                 break;
-            default: return;
+            default:
+                return;
         }
         busy = true;
         error = 0;
@@ -74,12 +79,16 @@ public final class PasswordViewModel extends ViewModel {
                 if (failure instanceof FirebaseAuthRecentLoginRequiredException) {
                     verifiedUser = null;
                     finish(Step.CURRENT, R.string.password_expired);
-                } else if (failure instanceof FirebaseNetworkException) finish(current, R.string.auth_network);
-                else if (failure instanceof FirebaseTooManyRequestsException) finish(current, R.string.auth_limit);
-                else if (failure instanceof FirebaseAuthWeakPasswordException) finish(current, R.string.auth_invalid_password);
+                } else if (failure instanceof FirebaseNetworkException)
+                    finish(current, R.string.auth_network);
+                else if (failure instanceof FirebaseTooManyRequestsException)
+                    finish(current, R.string.auth_limit);
+                else if (failure instanceof FirebaseAuthWeakPasswordException)
+                    finish(current, R.string.auth_invalid_password);
                 else if (current == Step.CURRENT && failure instanceof FirebaseAuthInvalidCredentialsException) {
                     finish(current, R.string.password_wrong);
-                } else finish(current, R.string.auth_failed);
+                } else
+                    finish(current, R.string.auth_failed);
             } else if (current == Step.CURRENT) {
                 verifiedUser = user;
                 finish(Step.NEW, 0);

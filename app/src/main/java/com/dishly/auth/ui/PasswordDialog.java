@@ -25,15 +25,19 @@ public final class PasswordDialog extends DialogFragment {
     private static final String TAG = "password_dialog";
 
     public static void open(FragmentManager manager, String resetEmail) {
-        if (manager.isStateSaved() || manager.findFragmentByTag(TAG) != null) return;
+        if (manager.isStateSaved() || manager.findFragmentByTag(TAG) != null)
+            return;
         PasswordDialog dialog = new PasswordDialog();
         Bundle arguments = new Bundle();
-        if (resetEmail != null) arguments.putString(EMAIL, resetEmail);
+        if (resetEmail != null)
+            arguments.putString(EMAIL, resetEmail);
         dialog.setArguments(arguments);
         dialog.showNow(manager, TAG);
     }
 
-    @NonNull @Override public Dialog onCreateDialog(Bundle savedInstanceState) {
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(Bundle savedInstanceState) {
         PasswordViewModel model = new ViewModelProvider(this).get(PasswordViewModel.class);
         boolean reset = requireArguments().containsKey(EMAIL);
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext());
@@ -56,8 +60,10 @@ public final class PasswordDialog extends DialogFragment {
             TextView action = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             View cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
             input.setOnEditorActionListener((view, code, event) -> {
-                if (code != EditorInfo.IME_ACTION_DONE) return false;
-                if (action.isEnabled()) action.performClick();
+                if (code != EditorInfo.IME_ACTION_DONE)
+                    return false;
+                if (action.isEnabled())
+                    action.performClick();
                 return true;
             });
             model.start(reset).observe(this, step -> {
@@ -75,8 +81,10 @@ public final class PasswordDialog extends DialogFragment {
                     action.setOnClickListener(view -> dismiss());
                     return;
                 }
-                prompt.setText(reset ? R.string.auth_email : step == Step.NEW ? R.string.password_new : R.string.password_current);
-                action.setText(reset ? R.string.reset_send : step == Step.NEW ? R.string.change_password : R.string.auth_continue);
+                prompt.setText(reset ? R.string.auth_email
+                        : step == Step.NEW ? R.string.password_new : R.string.password_current);
+                action.setText(reset ? R.string.reset_send
+                        : step == Step.NEW ? R.string.change_password : R.string.auth_continue);
                 field.setError(model.error == 0 ? null : getString(model.error));
                 action.setOnClickListener(view -> {
                     String value = input.getText().toString();
@@ -84,7 +92,8 @@ public final class PasswordDialog extends DialogFragment {
                         input.getText().clear();
                         input.setTransformationMethod(PasswordTransformationMethod.getInstance());
                     }
-                    model.submit(value, "sr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()));
+                    model.submit(value,
+                            "sr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()));
                 });
             });
         });

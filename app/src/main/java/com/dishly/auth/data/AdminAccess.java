@@ -9,7 +9,9 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 public final class AdminAccess extends LiveData<AdminAccess.State> {
-    public enum State { CHECKING, ALLOWED, DENIED, ERROR }
+    public enum State {
+        CHECKING, ALLOWED, DENIED, ERROR
+    }
 
     private final FirebaseAuth auth;
     private int generation;
@@ -37,14 +39,16 @@ public final class AdminAccess extends LiveData<AdminAccess.State> {
             setValue(State.DENIED);
             return;
         }
-        if (refresh) setValue(State.CHECKING);
+        if (refresh)
+            setValue(State.CHECKING);
         user.getIdToken(refresh).addOnCompleteListener(task -> {
-            if (generation != request || auth.getCurrentUser() != user) return;
+            if (generation != request || auth.getCurrentUser() != user)
+                return;
             if (!task.isSuccessful()) {
                 setValue(State.ERROR);
             } else {
                 boolean admin = Boolean.TRUE.equals(task.getResult().getClaims().get("admin"))
-                    && Boolean.TRUE.equals(task.getResult().getClaims().get("email_verified"));
+                        && Boolean.TRUE.equals(task.getResult().getClaims().get("email_verified"));
                 setValue(admin ? State.ALLOWED : State.DENIED);
             }
         });
@@ -53,6 +57,7 @@ public final class AdminAccess extends LiveData<AdminAccess.State> {
     @Override
     protected void onInactive() {
         generation++;
-        if (auth != null) auth.removeIdTokenListener(listener);
+        if (auth != null)
+            auth.removeIdTokenListener(listener);
     }
 }

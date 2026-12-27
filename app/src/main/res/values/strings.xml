@@ -2,6 +2,7 @@
     <string name="app_name" translatable="false">Dishly</string>
     <string name="splash_get_started">Get Started</string>
     <string name="splash_login_prompt">Already a member? 
+        
         <u>Login</u></string>
     <string name="registration_title">Sign up</string>
     <string name="login_title">Login</string>
@@ -12,7 +13,8 @@
     <string name="auth_create">Create an account</string>
     <string name="auth_login">Log in</string>
     <string name="auth_logout">Log out</string>
-    <string name="auth_signup_prompt">New to Dishly? <u>Sign up</u></string>
+    <string name="auth_signup_prompt">New to Dishly? 
+        <u>Sign up</u></string>
     <string name="auth_invalid_name">Use 3–30 English letters, digits, dots or underscores. Names starting and ending with __ are reserved.</string>
     <string name="auth_invalid_email">Enter a valid email address.</string>
     <string name="auth_invalid_password">Use 8–72 characters with at least one English letter and one digit.</string>
@@ -35,7 +37,8 @@
     <string name="auth_welcome">Welcome, %1$s!</string>
     <string name="auth_retry">Try again</string>
     <string name="change_password">Change password</string>
-    <string name="forgot_password"><u>Forgot password?</u></string>
+    <string name="forgot_password">
+        <u>Forgot password?</u></string>
     <string name="reset_password">Reset password</string>
     <string name="reset_send">Send link</string>
     <string name="reset_result">If an account exists for this email, check your inbox and spam folder for a reset link.</string>

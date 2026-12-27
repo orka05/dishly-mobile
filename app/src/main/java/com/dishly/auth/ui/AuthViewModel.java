@@ -20,26 +20,43 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 
 public final class AuthViewModel extends ViewModel {
-    public enum Screen { WELCOME, REGISTER, LOGIN, COMPLETE, VERIFY, ACCOUNT, RETRY }
+    public enum Screen {
+        WELCOME, REGISTER, LOGIN, COMPLETE, VERIFY, ACCOUNT, CATALOG, RETRY
+    }
 
     private final AuthRepository repository = new AuthRepository();
     private final MutableLiveData<Screen> state = new MutableLiveData<>();
     private boolean busy;
     private int notice;
     private String username;
+    String draftName = "";
+    String draftEmail = "";
 
     public AuthViewModel() {
-        if (repository.current() == null) show(Screen.WELCOME, 0);
+        if (repository.current() == null)
+            show(Screen.WELCOME, 0);
         else {
             start(Screen.RETRY);
             loadProfile();
         }
     }
 
-    public LiveData<Screen> screen() { return state; }
-    public boolean busy() { return busy; }
-    public int notice() { return notice; }
-    public String username() { return username; }
+    public LiveData<Screen> screen() {
+        return state;
+    }
+
+    public boolean busy() {
+        return busy;
+    }
+
+    public int notice() {
+        return notice;
+    }
+
+    public String username() {
+        return username;
+    }
+
     public String email() {
         FirebaseUser user = repository.current();
         return user == null ? "" : user.getEmail();
@@ -52,17 +69,33 @@ public final class AuthViewModel extends ViewModel {
     }
 
     private void show(Screen screen, int message) {
+        if (screen == Screen.WELCOME || screen == Screen.ACCOUNT || screen == Screen.VERIFY) {
+            draftName = "";
+            draftEmail = "";
+        }
         busy = false;
         notice = message;
         state.setValue(screen);
     }
 
     public void open(boolean register) {
-        if (!busy) show(register ? Screen.REGISTER : Screen.LOGIN, 0);
+        if (!busy)
+            show(register ? Screen.REGISTER : Screen.LOGIN, 0);
+    }
+
+    public void openCatalog() {
+        if (state.getValue() == Screen.ACCOUNT) show(Screen.CATALOG, 0);
+    }
+
+    public void back() {
+        if (busy) return;
+        if (state.getValue() == Screen.CATALOG) show(Screen.ACCOUNT, 0);
+        else if (state.getValue() == Screen.LOGIN || state.getValue() == Screen.REGISTER) show(Screen.WELCOME, 0);
     }
 
     public void logout() {
-        if (busy) return;
+        if (busy)
+            return;
         repository.logout();
         username = null;
         show(Screen.WELCOME, 0);
@@ -73,13 +106,16 @@ public final class AuthViewModel extends ViewModel {
     }
 
     public void submit(String name, String email, String password, boolean serbian) {
-        if (busy) return;
+        if (busy)
+            return;
         Screen screen = state.getValue();
         switch (screen) {
             case REGISTER:
             case COMPLETE:
-                if (!AccountInput.validName(name)) return;
-                if (screen == Screen.REGISTER && (!validEmail(email) || !AccountInput.validPassword(password))) return;
+                if (!AccountInput.validName(name))
+                    return;
+                if (screen == Screen.REGISTER && (!validEmail(email) || !AccountInput.validPassword(password)))
+                    return;
                 start(screen);
                 Task<Boolean> reservation = screen == Screen.REGISTER
                         ? repository.register(name, email, password)
@@ -97,19 +133,25 @@ public final class AuthViewModel extends ViewModel {
                 });
                 break;
             case LOGIN:
-                if (!validEmail(email) || password.isEmpty()) return;
+                if (!validEmail(email) || password.isEmpty())
+                    return;
                 start(screen);
                 repository.login(email, password).addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) loadProfile();
-                    else fail(task.getException(), Screen.LOGIN);
+                    if (task.isSuccessful())
+                        loadProfile();
+                    else
+                        fail(task.getException(), Screen.LOGIN);
                 });
                 break;
             case VERIFY:
                 start(screen);
                 repository.refresh(repository.current()).addOnCompleteListener(task -> {
-                    if (!task.isSuccessful()) fail(task.getException(), Screen.VERIFY);
-                    else if (task.getResult()) loadProfile();
-                    else show(Screen.VERIFY, R.string.auth_unverified);
+                    if (!task.isSuccessful())
+                        fail(task.getException(), Screen.VERIFY);
+                    else if (task.getResult())
+                        loadProfile();
+                    else
+                        show(Screen.VERIFY, R.string.auth_unverified);
                 });
                 break;
             case RETRY:
@@ -131,20 +173,25 @@ public final class AuthViewModel extends ViewModel {
                 return;
             }
             username = task.getResult();
-            if (username == null) show(Screen.COMPLETE, 0);
-            else show(user.isEmailVerified() ? Screen.ACCOUNT : Screen.VERIFY, 0);
+            if (username == null)
+                show(Screen.COMPLETE, 0);
+            else
+                show(user.isEmailVerified() ? Screen.ACCOUNT : Screen.VERIFY, 0);
         });
     }
 
     public void resend(boolean serbian) {
-        if (!busy && state.getValue() == Screen.VERIFY) send(serbian);
+        if (!busy && state.getValue() == Screen.VERIFY)
+            send(serbian);
     }
 
     private void send(boolean serbian) {
         start(Screen.VERIFY);
         repository.sendVerification(serbian).addOnCompleteListener(task -> {
-            if (task.isSuccessful()) show(Screen.VERIFY, R.string.auth_sent);
-            else fail(task.getException(), Screen.VERIFY);
+            if (task.isSuccessful())
+                show(Screen.VERIFY, R.string.auth_sent);
+            else
+                fail(task.getException(), Screen.VERIFY);
         });
     }
 
@@ -154,12 +201,17 @@ public final class AuthViewModel extends ViewModel {
                 && ((FirebaseFirestoreException) error).getCode() == FirebaseFirestoreException.Code.UNAVAILABLE) {
             message = R.string.auth_network;
         } else if (error instanceof FirebaseFirestoreException
-                && ((FirebaseFirestoreException) error).getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                && ((FirebaseFirestoreException) error)
+                        .getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
             message = R.string.auth_profile_denied;
-        } else if (error instanceof FirebaseTooManyRequestsException) message = R.string.auth_limit;
-        else if (error instanceof FirebaseAuthUserCollisionException) message = R.string.auth_email_taken;
-        else if (error instanceof FirebaseAuthWeakPasswordException) message = R.string.auth_invalid_password;
-        else if (error instanceof FirebaseAuthInvalidUserException || error instanceof FirebaseAuthInvalidCredentialsException) {
+        } else if (error instanceof FirebaseTooManyRequestsException)
+            message = R.string.auth_limit;
+        else if (error instanceof FirebaseAuthUserCollisionException)
+            message = R.string.auth_email_taken;
+        else if (error instanceof FirebaseAuthWeakPasswordException)
+            message = R.string.auth_invalid_password;
+        else if (error instanceof FirebaseAuthInvalidUserException
+                || error instanceof FirebaseAuthInvalidCredentialsException) {
             repository.logout();
             fallback = Screen.LOGIN;
             message = R.string.auth_invalid_login;

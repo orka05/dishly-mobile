@@ -3,7 +3,8 @@ package com.dishly.auth.data;
 import java.util.Locale;
 
 public final class AccountInput {
-    private AccountInput() {}
+    private AccountInput() {
+    }
 
     public static boolean validName(String name) {
         return name.matches("[a-zA-Z0-9._]{3,30}") && !name.matches("__.*__");
