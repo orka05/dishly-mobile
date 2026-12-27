@@ -1,0 +1,260 @@
+<LinearLayout
+    android:background="@color/catalog_bg"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/catalog_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:background="@color/white"
+        android:paddingStart="4dp"
+        android:paddingEnd="16dp"
+        android:minHeight="64dp">
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/CatalogIcon"
+            android:src="@drawable/catalog_arrow"
+            android:contentDescription="@string/catalog_back" />
+        <ImageView
+            android:layout_width="106dp"
+            android:layout_height="37dp"
+            android:src="@drawable/catalog_logo"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/app_name" />
+        <TextView
+            style="@style/CatalogText.Bold"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="@string/catalog_admin"
+            android:textAllCaps="true" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/catalog_margin">
+            <TextView
+                style="@style/CatalogText.Bold"
+                android:text="@string/catalog_title"
+                android:letterSpacing="-0.04"
+                android:textSize="@dimen/catalog_heading" />
+            <TextView
+                style="@style/CatalogText"
+                android:text="@string/catalog_subtitle"
+                android:layout_marginTop="4dp" />
+            <ProgressBar
+                android:id="@+id/loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:contentDescription="@string/catalog_loading" />
+            <TextView
+                android:id="@+id/failure"
+                style="@style/CatalogText"
+                android:visibility="gone"
+                android:layout_marginTop="16dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retry"
+                style="@style/CatalogButton"
+                android:text="@string/catalog_retry"
+                android:visibility="gone"
+                android:layout_marginTop="12dp" />
+            <LinearLayout
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/types"
+                        style="@style/CatalogCard"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="match_parent"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="8dp">
+                            <TextView
+                                android:id="@+id/types_count" style="@style/CatalogText.Bold.Title" />
+                            <TextView
+                                style="@style/CatalogText.Bold"
+                                android:text="@string/catalog_types" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/categories"
+                        style="@style/CatalogCard"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="match_parent"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:layout_marginStart="6dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="8dp">
+                            <TextView
+                                android:id="@+id/categories_count" style="@style/CatalogText.Bold.Title" />
+                            <TextView
+                                style="@style/CatalogText.Bold"
+                                android:text="@string/catalog_categories" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/allergens"
+                        style="@style/CatalogCard"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="match_parent"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:layout_marginStart="6dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="8dp">
+                            <TextView
+                                android:id="@+id/allergens_count" style="@style/CatalogText.Bold.Title" />
+                            <TextView
+                                style="@style/CatalogText.Bold"
+                                android:text="@string/catalog_allergens" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/suggestions"
+                    style="@style/CatalogButton"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/catalog_tint"
+                    android:textColor="@color/splash_text"
+                    app:icon="@drawable/catalog_message"
+                    app:iconTint="@color/splash_secondary_text" />
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/CatalogCard"
+                    android:layout_marginTop="16dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:id="@+id/section" style="@style/CatalogText.Bold.Title"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:textSize="18sp" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/add"
+                                style="@style/CatalogButton"
+                                app:icon="@drawable/catalog_plus"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp" />
+                        </LinearLayout>
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/CatalogInput"
+                            android:layout_marginTop="12dp"
+                            app:startIconDrawable="@drawable/catalog_search"
+                            app:endIconMode="clear_text"
+                            android:hint="@string/catalog_search">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/search"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text"
+                                android:imeOptions="actionSearch" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <Spinner
+                            android:id="@+id/filter"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:contentDescription="@string/catalog_all" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sort"
+                                style="@style/CatalogLink" />
+                            <CheckBox
+                                android:id="@+id/deleted"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="wrap_content"
+                                android:text="@string/catalog_deleted"
+                                android:minHeight="48dp" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/empty"
+                            style="@style/CatalogText"
+                            android:text="@string/catalog_empty"
+                            android:paddingTop="16dp"
+                            android:paddingBottom="16dp" />
+                        <LinearLayout
+                            android:id="@+id/rows"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                        <LinearLayout
+                            android:id="@+id/pager"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/previous"
+                                style="@style/CatalogLink"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:text="@string/catalog_previous" />
+                            <TextView
+                                android:id="@+id/page"
+                                style="@style/CatalogText" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/next"
+                                style="@style/CatalogLink"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:text="@string/catalog_next" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+                            <TextView
+                                style="@style/CatalogText"
+                                android:text="@string/catalog_rows" />
+                            <Spinner
+                                android:id="@+id/limit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/catalog_rows" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

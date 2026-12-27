@@ -1,10 +1,50 @@
 <resources>
     <string name="splash_get_started">Započni</string>
     <string name="splash_login_prompt">Već imaš nalog? 
+        
         <u>Prijavi se</u></string>
     <string name="registration_title">Registracija</string>
     <string name="login_title">Prijava</string>
-    <string name="registration_pending">Ekran za registraciju još nije implementiran.</string>
-    <string name="login_pending">Ekran za prijavu još nije implementiran.</string>
+    <string name="auth_back">Nazad</string>
+    <string name="auth_name">Korisničko ime</string>
+    <string name="auth_email">Imejl adresa</string>
+    <string name="auth_password">Lozinka</string>
+    <string name="auth_create">Kreiraj nalog</string>
+    <string name="auth_login">Prijavi se</string>
+    <string name="auth_logout">Odjavi se</string>
+    <string name="auth_signup_prompt">Nemaš nalog? 
+        <u>Registruj se</u></string>
+    <string name="auth_invalid_name">Unesi 3–30 znakova: engleska slova, cifre, tačke ili donje crte. Imena koja počinju i završavaju se sa __ su rezervisana.</string>
+    <string name="auth_invalid_email">Unesi ispravnu imejl adresu.</string>
+    <string name="auth_invalid_password">Unesi 8–72 znaka, bar jedno englesko slovo i jednu cifru.</string>
+    <string name="auth_name_taken">Korisničko ime je zauzeto. Izaberi drugo.</string>
+    <string name="auth_email_taken">Nalog sa ovom adresom već postoji. Prijavi se za nastavak.</string>
+    <string name="auth_invalid_login">Pogrešna imejl adresa ili lozinka.</string>
+    <string name="auth_network">Proveri internet vezu i pokušaj ponovo.</string>
+    <string name="auth_limit">Previše pokušaja. Pokušaj kasnije.</string>
+    <string name="auth_failed">Zahtev nije uspeo. Pokušaj ponovo.</string>
+    <string name="auth_profile_denied">Pristup profilu je odbijen. Obrati se administratoru radi provere Firestore dozvola.</string>
+    <string name="auth_verify">Potvrdi imejl adresu</string>
+    <string name="auth_verify_info">Otvori link za potvrdu iz poruke za %1$s, pa se vrati u Dishly. Proveri i neželjenu poštu.</string>
+    <string name="auth_check">Proveri potvrdu</string>
+    <string name="auth_resend">Pošalji imejl ponovo</string>
+    <string name="auth_sent">Imejl za potvrdu je poslat.</string>
+    <string name="auth_unverified">Imejl adresa još nije potvrđena.</string>
+    <string name="auth_complete">Izaberi korisničko ime</string>
+    <string name="auth_complete_info">Nalog za %1$s postoji. Izaberi trajno korisničko ime za završetak registracije.</string>
+    <string name="auth_continue">Nastavi</string>
+    <string name="auth_welcome">Dobro došli, %1$s!</string>
+    <string name="auth_retry">Pokušaj ponovo</string>
+    <string name="change_password">Promeni lozinku</string>
+    <string name="forgot_password">
+        <u>Zaboravljena lozinka?</u></string>
+    <string name="reset_password">Resetovanje lozinke</string>
+    <string name="reset_send">Pošalji link</string>
+    <string name="reset_result">Ako postoji nalog sa ovom adresom, potraži link za resetovanje u prijemnom sandučetu i neželjenoj pošti.</string>
+    <string name="password_current">Trenutna lozinka</string>
+    <string name="password_new">Nova lozinka</string>
+    <string name="password_wrong">Trenutna lozinka nije ispravna.</string>
+    <string name="password_changed">Lozinka je promenjena.</string>
+    <string name="password_expired">Ponovo potvrdi trenutnu lozinku.</string>
     <string name="action_close">Zatvori</string>
 </resources>
