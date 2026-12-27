@@ -77,11 +77,10 @@ final class RecipePage {
         String[] amounts = {"300 g","150 g","350 ml","1","2 cloves","1 tbsp","30 g","50 g"};
         for (int i=0; i<names.length; i++) {
             LinearLayout line = row(ingredients);
-            CheckBox check = new CheckBox(context);
-            check.setText(names[i]);
-            check.setTextColor(INK);
-            check.setButtonTintList(android.content.res.ColorStateList.valueOf(ORANGE));
-            line.addView(check,new LinearLayout.LayoutParams(0,-2,1));
+            line.setMinimumHeight(dp(42));
+            text(line,"\u2022",20,ORANGE,true);
+            TextView ingredient = text(line,names[i],15,INK,false);
+            ingredient.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
             text(line,amounts[i],15,INK,true);
         }
         start.setOnClickListener(v -> scroll.smoothScrollTo(0, ingredients.getTop()+body.getTop()));

@@ -8,9 +8,12 @@ import android.widget.*;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import com.dishly.R;
 import com.dishly.auth.ui.AuthViewModel;
 import com.google.firebase.firestore.*;
 import java.text.DateFormat;
@@ -32,7 +35,8 @@ public final class RecipeFragment extends Fragment {
     private Draft draft;
     private LinearLayout list, previews;
     private TextView mode, submit, cancel, sort, attach;
-    private RatingBar stars;
+    private LinearLayout editor, stars;
+    private TextView score;
     private EditText input;
     private ListenerRegistration commentsListener, ratingListener;
     private List<DocumentSnapshot> comments = Collections.emptyList();
@@ -69,16 +73,23 @@ public final class RecipeFragment extends Fragment {
         repo = new RecipeRepository();
         page = new RecipePage(requireContext(), auth::openAccount);
         LinearLayout rating = page.card(page.body);
-        page.text(rating,"Your rating",18,INK,true);
-        stars = new RatingBar(requireContext());
-        stars.setNumStars(5);
-        stars.setStepSize(1);
-        stars.setProgressTintList(android.content.res.ColorStateList.valueOf(ORANGE));
-        rating.addView(stars,-2,-2);
-        stars.setOnRatingBarChangeListener((bar, value, user) -> {
-            if (user) repo.rate(Math.max(1,Math.round(value)))
-                    .addOnFailureListener(e -> message("Could not save rating"));
-        });
+        LinearLayout title = page.row(rating);
+        page.text(title,"Your rating",18,INK,true);
+        page.space(title);
+        score = page.text(title,"",14,ORANGE,true);
+        stars = page.row(rating);
+        stars.setGravity(Gravity.CENTER);
+        stars.setBackground(page.box(0xfffff6e9));
+        for (int i = 1; i <= 5; i++) {
+            final int value = i;
+            ImageView star = page.icon(stars,R.drawable.recipe_star,52,52);
+            star.setLayoutParams(new LinearLayout.LayoutParams(0,page.dp(52),1));
+            star.setPadding(page.dp(9),page.dp(9),page.dp(9),page.dp(9));
+            star.setContentDescription(getString(R.string.recipe_rate,value));
+            star.setOnClickListener(v -> repo.rate(value)
+                    .addOnFailureListener(e -> message("Could not save rating")));
+        }
+        showRating(0);
         LinearLayout heading = page.row(page.body);
         page.text(heading,"Discussion",24,INK,true);
         page.space(heading);
@@ -87,7 +98,8 @@ public final class RecipeFragment extends Fragment {
             render();
         });
         list = page.column(page.body);
-        LinearLayout editor = page.card(page.body);
+        editor = page.card(page.body);
+        addGap(editor);
         mode = page.text(editor,"",16,INK,true);
         input = new EditText(requireContext());
         input.setTextColor(INK);
@@ -113,6 +125,20 @@ public final class RecipeFragment extends Fragment {
         return page.scroll;
     }
 
+    private void showRating(int value) {
+        score.setText(value == 0 ? getString(R.string.recipe_rate_hint)
+                : getString(R.string.recipe_score,value));
+        for (int i = 0; i < stars.getChildCount(); i++) {
+            ImageView star = (ImageView) stars.getChildAt(i);
+            star.setSelected(i + 1 == value);
+            star.setColorFilter(i < value ? 0xffed9000 : 0xffd8cabe);
+        }
+    }
+
+    private void addGap(View view) {
+        ((LinearLayout.LayoutParams)view.getLayoutParams()).topMargin = page.dp(8);
+    }
+
     @Override public void onStart() {
         super.onStart();
         ratingListener = repo.ratings.addSnapshotListener((snapshot,error) -> {
@@ -124,11 +150,12 @@ public final class RecipeFragment extends Fragment {
             for (DocumentSnapshot doc : snapshot) {
                 summary.add(doc.getLong("stars").intValue(), doc.getId().equals(repo.uid));
             }
-            stars.setRating(summary.personalRating());
+            showRating(summary.personalRating());
             page.average.setText(summary.display(Locale.getDefault()));
         });
         commentsListener = repo.comments.orderBy("created").addSnapshotListener((snapshot,error) -> {
             if (snapshot == null) {
+                placeEditor(null);
                 list.removeAllViews();
                 page.text(list,"Comments unavailable. Check Firestore permissions.",15,MUTED,false);
                 return;
@@ -158,7 +185,9 @@ public final class RecipeFragment extends Fragment {
 
     private void render() {
         sort.setText(draft.newest ? "Newest first" : "Oldest first");
+        boolean focused = input.hasFocus();
         list.removeAllViews();
+        View anchor = null;
         if (comments.isEmpty()) page.text(list,"Be the first to comment.",16,MUTED,false);
         Map<String,DocumentSnapshot> byId = new HashMap<>();
         for (DocumentSnapshot doc : comments) byId.put(doc.getId(),doc);
@@ -166,6 +195,8 @@ public final class RecipeFragment extends Fragment {
         if (draft.newest) Collections.reverse(ordered);
         for (DocumentSnapshot doc : ordered) {
             LinearLayout card = page.card(list);
+            if (list.getChildCount() > 1) addGap(card);
+            if (doc.getId().equals(draft.parent)) anchor = card;
             page.text(card,doc.getString("author"),17,INK,true);
             Date date = doc.getDate("created", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
             if (date != null) page.text(card,DateFormat.getDateTimeInstance(
@@ -182,10 +213,10 @@ public final class RecipeFragment extends Fragment {
             LinearLayout images = page.row(card);
             for (Blob photo : photos(doc)) thumbnail(images,photo,false);
             LinearLayout actions = page.row(card);
-            page.action(actions,"Reply",() -> compose(doc,false));
+            page.action(actions,"Reply",() -> compose(doc,false,card));
             if (repo.uid.equals(doc.getString("uid"))) {
                 page.space(actions);
-                page.action(actions,"Edit",() -> compose(doc,true));
+                page.action(actions,"Edit",() -> compose(doc,true,null));
                 page.action(actions,"Delete",() -> new AlertDialog.Builder(requireContext())
                         .setMessage("Delete this comment and its photos?")
                         .setNegativeButton("Cancel",null)
@@ -196,6 +227,22 @@ public final class RecipeFragment extends Fragment {
                                 })).show());
             }
         }
+        placeEditor(anchor);
+        if (focused) input.requestFocus();
+    }
+
+    // Keep a single composer when the list is reordered or Firestore refreshes it.
+    private void placeEditor(View anchor) {
+        LinearLayout target = anchor == null ? page.body : list;
+        int index = anchor == null ? target.indexOfChild(list) + 1 : list.indexOfChild(anchor) + 1;
+        ViewGroup previous = (ViewGroup) editor.getParent();
+        if (previous == target && target.indexOfChild(editor) == index) return;
+        if (previous != null) previous.removeView(editor);
+        if (anchor != null) index = list.indexOfChild(anchor) + 1;
+        target.addView(editor,index);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) editor.getLayoutParams();
+        params.setMarginStart(anchor == null ? 0 : page.dp(16));
+        editor.setLayoutParams(params);
     }
 
     @SuppressWarnings("unchecked")
@@ -230,22 +277,30 @@ public final class RecipeFragment extends Fragment {
         });
     }
 
-    private void compose(DocumentSnapshot doc, boolean edit) {
+    private void compose(DocumentSnapshot doc, boolean edit, View anchor) {
         if (sending || loading) return;
         draft.editing = edit ? doc.getId() : null;
         draft.parent = edit ? "" : doc.getId();
         draft.mode = edit ? "Edit comment" : "Reply to " + doc.getString("author");
+        placeEditor(anchor);
         input.setText(edit ? doc.getString("text") : "");
         draft.photos.clear();
         if (edit) draft.photos.addAll(photos(doc));
         refresh();
         input.requestFocus();
-        page.scroll.post(() -> {
-            if (page != null) page.scroll.fullScroll(View.FOCUS_DOWN);
+        input.setSelection(input.length());
+        editor.post(() -> {
+            if (page == null || !input.hasFocus()) return;
+            editor.requestRectangleOnScreen(new android.graphics.Rect(0,0,
+                    editor.getWidth(),editor.getHeight()),false);
+            WindowCompat.getInsetsController(requireActivity().getWindow(), input)
+                    .show(WindowInsetsCompat.Type.ime());
         });
     }
 
     private void reset() {
+        input.clearFocus();
+        placeEditor(null);
         draft.editing = null;
         draft.mode = draft.parent = "";
         draft.photos.clear();
