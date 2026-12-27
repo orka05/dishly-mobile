@@ -43,7 +43,8 @@ public final class AdminAccess extends LiveData<AdminAccess.State> {
             if (!task.isSuccessful()) {
                 setValue(State.ERROR);
             } else {
-                boolean admin = Boolean.TRUE.equals(task.getResult().getClaims().get("admin"));
+                boolean admin = Boolean.TRUE.equals(task.getResult().getClaims().get("admin"))
+                    && Boolean.TRUE.equals(task.getResult().getClaims().get("email_verified"));
                 setValue(admin ? State.ALLOWED : State.DENIED);
             }
         });
