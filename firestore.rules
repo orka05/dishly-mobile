@@ -13,6 +13,40 @@ service cloud.firestore {
         && exists(profile(request.auth.uid));
     }
 
+    match /recipes/lemon-chicken-orzo {
+      match /ratings/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && owner(uid)
+          && request.resource.data.keys().hasOnly(['stars'])
+          && request.resource.data.stars is int && request.resource.data.stars in [1,2,3,4,5];
+      }
+      match /comments/{id} {
+        function validPhoto(photo) {
+          return photo is bytes && photo.size() > 0 && photo.size() <= 200000;
+        }
+        function validBody(d) {
+          return d.text is string && d.text.size() <= 2000 && d.text.matches('(?s).*\\S.*')
+            && d.photos is list && d.photos.size() <= 3
+            && (d.photos.size() < 1 || validPhoto(d.photos[0]))
+            && (d.photos.size() < 2 || validPhoto(d.photos[1]))
+            && (d.photos.size() < 3 || validPhoto(d.photos[2]));
+        }
+        function validComment(d) {
+          return d.keys().hasOnly(['uid','author','created','parent','text','photos'])
+            && owner(d.uid) && d.author == get(profile(d.uid)).data.username
+            && d.created == request.time && validBody(d)
+            && (d.parent == '' || (validId(d.parent) && d.parent != id
+              && exists(/databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(d.parent))));
+        }
+        allow read: if signedIn();
+        allow create: if signedIn() && validComment(request.resource.data);
+        allow update: if signedIn() && owner(resource.data.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','photos'])
+          && validBody(request.resource.data);
+        allow delete: if signedIn() && owner(resource.data.uid);
+      }
+    }
+
     match /profiles/{uid} {
       allow get: if owner(uid);
       allow create: if owner(uid)
