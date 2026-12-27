@@ -1,4 +1,4 @@
-package com.example.dishly.catalog.data;
+package com.dishly.catalog.data;
 
 import java.text.Normalizer;
 import java.util.Date;

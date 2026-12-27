@@ -25,5 +25,6 @@ activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 
 [plugins]
+google-services = { id = "com.google.gms.google-services", version = "4.4.4" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 

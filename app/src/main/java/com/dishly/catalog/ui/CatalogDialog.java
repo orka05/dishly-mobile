@@ -1,4 +1,4 @@
-package com.example.dishly.catalog.ui;
+package com.dishly.catalog.ui;
 
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
@@ -11,9 +11,9 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
-import com.example.dishly.R;
-import com.example.dishly.catalog.data.CatalogItem.Group;
-import com.example.dishly.catalog.ui.CatalogViewModel.Action;
+import com.dishly.R;
+import com.dishly.catalog.data.CatalogItem.Group;
+import com.dishly.catalog.ui.CatalogViewModel.Action;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 final class CatalogDialog {

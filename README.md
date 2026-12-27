@@ -1,0 +1,15 @@
+# Dishly
+
+Android aplikacija za recepte.
+
+## Pokretanje
+
+1. Iz Firebase konzole preuzeti konfiguracioni fajl `google-services.json` za paket `com.dishly` i postaviti ga u direktorijum `app/`.
+2. Otvoriti projekat u Android Studiju, sinhronizovati ga sa Gradle konfiguracijom (**Sync Project with Gradle Files**), a zatim pokrenuti aplikaciju (**Run**).
+
+## Tehnologije i koncepti
+
+- **Android:** Java, XML, Material Design 3, Gradle Kotlin DSL
+- **Firebase:** Authentication, Cloud Firestore, Security Rules
+- **Arhitektura:** MVVM, Repository, ViewModel i LiveData
+- **Lokalizacija:** srpski i engleski

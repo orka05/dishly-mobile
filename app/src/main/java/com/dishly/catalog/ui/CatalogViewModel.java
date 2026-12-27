@@ -1,4 +1,4 @@
-package com.example.dishly.catalog.ui;
+package com.dishly.catalog.ui;
 
 import android.app.Application;
 
@@ -6,12 +6,12 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.dishly.R;
-import com.example.dishly.catalog.data.AdminAccess;
-import com.example.dishly.catalog.data.CatalogItem;
-import com.example.dishly.catalog.data.CatalogItem.Group;
-import com.example.dishly.catalog.data.CatalogRepository;
-import com.example.dishly.catalog.data.Suggestion;
+import com.dishly.R;
+import com.dishly.auth.data.AdminAccess;
+import com.dishly.catalog.data.CatalogItem;
+import com.dishly.catalog.data.CatalogItem.Group;
+import com.dishly.catalog.data.CatalogRepository;
+import com.dishly.catalog.data.Suggestion;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
 

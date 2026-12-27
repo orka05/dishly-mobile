@@ -1,15 +1,16 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.google.services)
 }
 
 android {
-    namespace = "com.example.dishly"
+    namespace = "com.dishly"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.dishly"
+        applicationId = "com.dishly"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

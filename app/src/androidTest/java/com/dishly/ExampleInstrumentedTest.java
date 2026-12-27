@@ -1,4 +1,6 @@
-package com.example.dishly;
+package com.dishly;
+
+import com.google.firebase.FirebaseApp;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -33,7 +35,8 @@ public class ExampleInstrumentedTest {
     public void useAppContext() {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        assertEquals("com.example.dishly", appContext.getPackageName());
+        assertEquals("com.dishly", appContext.getPackageName());
+        assertEquals(appContext.getString(R.string.project_id), FirebaseApp.getInstance().getOptions().getProjectId());
     }
 
     @Test

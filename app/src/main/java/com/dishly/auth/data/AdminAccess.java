@@ -1,4 +1,4 @@
-package com.example.dishly.catalog.data;
+package com.dishly.auth.data;
 
 import android.app.Application;
 

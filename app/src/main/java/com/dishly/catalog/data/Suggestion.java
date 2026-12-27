@@ -1,4 +1,4 @@
-package com.example.dishly.catalog.data;
+package com.dishly.catalog.data;
 
 public final class Suggestion {
     public final String id;

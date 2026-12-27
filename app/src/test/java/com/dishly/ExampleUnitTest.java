@@ -1,4 +1,4 @@
-package com.example.dishly;
+package com.dishly;
 
 import org.junit.Test;
 

@@ -1,4 +1,4 @@
-package com.example.dishly.catalog.ui;
+package com.dishly.catalog.ui;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -21,13 +21,13 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.dishly.R;
-import com.example.dishly.catalog.data.AdminAccess;
-import com.example.dishly.catalog.data.CatalogItem;
-import com.example.dishly.catalog.data.CatalogItem.Group;
-import com.example.dishly.catalog.data.Suggestion;
-import com.example.dishly.catalog.ui.CatalogViewModel.Action;
-import com.example.dishly.catalog.ui.CatalogViewModel.Section;
+import com.dishly.R;
+import com.dishly.auth.data.AdminAccess;
+import com.dishly.catalog.data.CatalogItem;
+import com.dishly.catalog.data.CatalogItem.Group;
+import com.dishly.catalog.data.Suggestion;
+import com.dishly.catalog.ui.CatalogViewModel.Action;
+import com.dishly.catalog.ui.CatalogViewModel.Section;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 

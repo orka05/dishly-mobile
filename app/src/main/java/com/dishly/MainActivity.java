@@ -1,4 +1,4 @@
-package com.example.dishly;
+package com.dishly;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,8 +10,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.dishly.catalog.data.AdminAccess;
-import com.example.dishly.catalog.ui.CatalogActivity;
+import com.dishly.auth.data.AdminAccess;
+import com.dishly.catalog.ui.CatalogActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MainActivity extends AppCompatActivity {
