@@ -46,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, back);
         FragmentManager manager = getSupportFragmentManager();
         model.screen().observe(this, screen -> {
-            back.setEnabled(model.busy() || screen == Screen.LOGIN || screen == Screen.REGISTER || screen == Screen.CATALOG);
+            back.setEnabled(model.busy() || screen == Screen.LOGIN || screen == Screen.REGISTER || screen == Screen.ACCOUNT || screen == Screen.CATALOG);
             Fragment current = manager.findFragmentById(R.id.screen_container);
             Class<? extends Fragment> target = destination(screen);
             if (model.busy() || !target.isInstance(current)) {
@@ -66,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
             case REGISTER: return RegisterFragment.class;
             case COMPLETE: return CompleteProfileFragment.class;
             case VERIFY: return EmailVerificationFragment.class;
+            case RECIPE: return com.dishly.recipe.RecipeFragment.class;
             case ACCOUNT: return AccountFragment.class;
             case CATALOG: return CatalogFragment.class;
             case RETRY: return RetryFragment.class;

@@ -21,7 +21,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException;
 
 public final class AuthViewModel extends ViewModel {
     public enum Screen {
-        WELCOME, REGISTER, LOGIN, COMPLETE, VERIFY, ACCOUNT, CATALOG, RETRY
+        WELCOME, REGISTER, LOGIN, COMPLETE, VERIFY, RECIPE, ACCOUNT, CATALOG, RETRY
     }
 
     private final AuthRepository repository = new AuthRepository();
@@ -69,7 +69,7 @@ public final class AuthViewModel extends ViewModel {
     }
 
     private void show(Screen screen, int message) {
-        if (screen == Screen.WELCOME || screen == Screen.ACCOUNT || screen == Screen.VERIFY) {
+        if (screen == Screen.WELCOME || screen == Screen.RECIPE || screen == Screen.ACCOUNT || screen == Screen.VERIFY) {
             draftName = "";
             draftEmail = "";
         }
@@ -83,6 +83,10 @@ public final class AuthViewModel extends ViewModel {
             show(register ? Screen.REGISTER : Screen.LOGIN, 0);
     }
 
+    public void openAccount() {
+        if (state.getValue() == Screen.RECIPE) show(Screen.ACCOUNT, 0);
+    }
+
     public void openCatalog() {
         if (state.getValue() == Screen.ACCOUNT) show(Screen.CATALOG, 0);
     }
@@ -90,6 +94,7 @@ public final class AuthViewModel extends ViewModel {
     public void back() {
         if (busy) return;
         if (state.getValue() == Screen.CATALOG) show(Screen.ACCOUNT, 0);
+        else if (state.getValue() == Screen.ACCOUNT) show(Screen.RECIPE, 0);
         else if (state.getValue() == Screen.LOGIN || state.getValue() == Screen.REGISTER) show(Screen.WELCOME, 0);
     }
 
@@ -176,7 +181,7 @@ public final class AuthViewModel extends ViewModel {
             if (username == null)
                 show(Screen.COMPLETE, 0);
             else
-                show(user.isEmailVerified() ? Screen.ACCOUNT : Screen.VERIFY, 0);
+                show(user.isEmailVerified() ? Screen.RECIPE : Screen.VERIFY, 0);
         });
     }
 
