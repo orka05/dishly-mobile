@@ -10,7 +10,7 @@ final class RecipePage {
     static final int INK = 0xff1b1918, ORANGE = 0xffb84d00, MUTED = 0xff665d56;
     final ScrollView scroll;
     final LinearLayout body;
-    final TextView average;
+    final TextView average, reportCover, reportRecipe;
     private final Context context;
 
     RecipePage(Context context, Runnable account, RecipeViewModel model) {
@@ -31,9 +31,18 @@ final class RecipePage {
         LinearLayout back = row(body);
         icon(back, R.drawable.recipe_back, 18, 18);
         action(back, "Account", account);
-        ImageView hero = icon(body, R.drawable.recipe_chicken, -1, 220);
+        FrameLayout cover = new FrameLayout(context);
+        body.addView(cover, -1, -2);
+        ImageView hero = icon(cover, R.drawable.recipe_chicken, -1, 220);
         hero.setScaleType(ImageView.ScaleType.FIT_XY);
-        text(body, "Lemon Chicken\n& Orzo", 34, INK, true);
+        reportCover = more(cover, R.string.report_photo);
+        FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END | Gravity.TOP);
+        position.setMargins(dp(10), dp(10), dp(10), dp(10));
+        reportCover.setLayoutParams(position);
+        LinearLayout title = row(body);
+        text(title, "Lemon Chicken\n& Orzo", 34, INK, true)
+                .setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        reportRecipe = more(title, R.string.report_recipe);
         LinearLayout stats = row(body);
         icon(stats, R.drawable.recipe_star, 17, 17);
         average = text(stats, "...", 14, MUTED, false);
@@ -91,6 +100,16 @@ final class RecipePage {
                 "Add garlic and orzo to the pan. Stir in the stock and lemon zest, then simmer until the orzo is tender.");
         step("3", "Finish and serve",
                 "Return the chicken to the pan to finish cooking. Stir in the spinach, Parmesan and lemon juice before serving.");
+    }
+
+    private TextView more(ViewGroup parent, int description) {
+        TextView menu = text(parent, "\u22ef", 20, INK, true);
+        menu.setContentDescription(context.getString(description));
+        menu.setGravity(Gravity.CENTER);
+        menu.setMinWidth(dp(48));
+        menu.setMinHeight(dp(48));
+        menu.setBackground(box(0xfffffdfa));
+        return menu;
     }
 
     private void step(String number, String title, String description) {

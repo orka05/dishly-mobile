@@ -1,0 +1,43 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/profile_background"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:id="@+id/report_back"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:fontFamily="@font/dm_sans_bold"
+        android:gravity="center_vertical"
+        android:text="@string/reports_back"
+        android:textColor="@color/profile_accent"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:fontFamily="@font/nunito_extra_bold"
+        android:text="@string/my_reports"
+        android:textColor="@color/splash_text"
+        android:textSize="32sp" />
+
+    <TextView
+        android:id="@+id/report_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="@string/report_loading"
+        android:textColor="@color/splash_secondary_text"
+        android:textSize="16sp" />
+
+    <ListView
+        android:id="@+id/report_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="12dp" />
+</LinearLayout>

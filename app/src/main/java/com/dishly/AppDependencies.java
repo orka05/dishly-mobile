@@ -1,6 +1,8 @@
 package com.dishly;
 
 import android.content.Context;
+import com.dishly.data.repository.ReportRepositoryImpl;
+import com.dishly.domain.repository.ReportRepository;
 import com.dishly.data.repository.AuthRepositoryImpl;
 import com.dishly.data.repository.CatalogRepositoryImpl;
 import com.dishly.data.repository.ProfileRepositoryImpl;
@@ -13,6 +15,7 @@ import com.dishly.domain.repository.RecipeRepository;
 public final class AppDependencies {
     private AppDependencies() {}
 
+    public static ReportRepository reports() { return new ReportRepositoryImpl(); }
     public static AuthRepository auth() { return new AuthRepositoryImpl(); }
     public static CatalogRepository catalog() { return new CatalogRepositoryImpl(); }
     public static ProfileRepository profile() { return new ProfileRepositoryImpl(); }

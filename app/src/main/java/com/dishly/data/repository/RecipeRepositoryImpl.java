@@ -79,7 +79,7 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
                             photos.add(((Blob) photo).toBytes());
                     }
                 }
-                rows.add(new RecipeComment(doc.getId(), doc.getString("author"), doc.getString("parent"),
+                rows.add(new RecipeComment(doc.getId(), doc.getString("uid"), doc.getString("author"), doc.getString("parent"),
                         doc.getString("text"),
                         doc.getDate("created", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE),
                         photos, uid.equals(doc.getString("uid"))));

@@ -16,3 +16,13 @@ Preduslov za novi Firebase projekat: omogućiti prijavu putem **Email/Password**
 - **Arhitektura:** jedna aktivnost, fragmenti, MVVM i LiveData
 - **Slojevi:** `ui` (prikaz), `domain` (modeli, pravila i interfejsi repozitorijuma), `data` (implementacije i Firebase)
 - **Lokalizacija:** srpski i engleski
+
+## Prijavljivanje sadržaja (9)
+
+Pre korišćenja sa Firebase projektom objaviti ažurirani `firestore.rules`. Postojeće fotografije iz polja `profiles/{uid}.photo` kopiraju se u `avatars/{uid}` kada vlasnik otvori novu verziju aplikacije sa aktivnom sesijom. Ostala polja profila ostaju privatna.
+
+Za ručnu proveru koristiti dva naloga. Prvi treba da postavi profilnu sliku i komentar sa fotografijom. Drugi može da prijavi komentar, prilog i avatar, kao i sam recept i naslovnu fotografiju preko zasebnih menija. U odeljku **Profil → Moje prijave** moguće je povući samo prijavu sa statusom `NEW`.
+
+Dok nema administratorskog ekrana, na testnom projektu odluka se može simulirati promenom polja `status` u dokumentu `reports/{id}` na `ACCEPTED` ili `REJECTED`. Za odbijenu prijavu dodati tekstualno polje `rejectionReason`. Obaveštenje se prikazuje u aplikaciji. Dokument `profiles/{uid}/reportKeys/{targetId}` povezuje sadržaj sa poslednjom prijavom i sprečava duplikate.
+
+Za proveru pravila pokrenuti lokalni Firestore emulator sa `firestore.rules`, ID projekta `demo-dishly` i portom `18435`, zatim pokrenuti `python tests/report_rules.py`. Test koristi samo lokalni emulator.

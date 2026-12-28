@@ -47,6 +47,79 @@ service cloud.firestore {
       }
     }
 
+    match /avatars/{uid} {
+      allow get: if signedIn();
+      allow create, update: if owner(uid) && signedIn()
+        && request.resource.data.keys().hasOnly(['photo'])
+        && request.resource.data.photo is bytes
+        && request.resource.data.photo == getAfter(profile(uid)).data.photo;
+    }
+
+    function reportPath(id) { return /databases/$(database)/documents/reports/$(id); }
+    function reportKey(uid, keyId) {
+      return /databases/$(database)/documents/profiles/$(uid)/reportKeys/$(keyId);
+    }
+
+    // A per-user pointer lets concurrent submissions agree on one active report.
+    match /profiles/{uid}/reportKeys/{keyId} {
+      function next(id) {
+        let d = getAfter(reportPath(id)).data;
+        return validId(id) && !exists(reportPath(id)) && d.reporterId == uid && d.targetId == keyId;
+      }
+      allow get: if owner(uid) && signedIn();
+      allow create, update: if owner(uid) && signedIn()
+        && request.resource.data.keys().hasOnly(['id']) && next(request.resource.data.id)
+        && (resource == null || get(reportPath(resource.data.id)).data.status != 'NEW');
+    }
+
+    match /reports/{id} {
+      function samePhoto(keyId, prefix, photo) {
+        return keyId == prefix + '-' + hashing.sha256(photo).toHexString().lower();
+      }
+      function validDiscussion(d) {
+        let c = get(/databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(d.commentId)).data;
+        return c.uid == d.targetOwnerId && (
+          (d.targetType == 'COMMENT' && d.targetId == 'comment-' + d.commentId
+            && d.contentPreview == c.text)
+          || (d.targetType == 'COMMENT_PHOTO' && d.contentPreview == c.author
+            && ((c.photos.size() > 0 && samePhoto(d.targetId, 'attachment-' + d.commentId, c.photos[0]))
+              || (c.photos.size() > 1 && samePhoto(d.targetId, 'attachment-' + d.commentId, c.photos[1]))
+              || (c.photos.size() > 2 && samePhoto(d.targetId, 'attachment-' + d.commentId, c.photos[2])))));
+      }
+      function validTarget(d) {
+        return d.recipeId == 'lemon-chicken-orzo' && d.targetOwnerId != request.auth.uid
+          && ((d.commentId == '' && d.targetOwnerId == '' && d.contentPreview == 'Lemon Chicken & Orzo'
+            && ((d.targetType == 'RECIPE' && d.targetId == 'recipe-lemon-chicken-orzo')
+              || (d.targetType == 'RECIPE_PHOTO' && d.targetId == 'cover-lemon-chicken-orzo-v1')))
+          || (d.targetType == 'PROFILE_PHOTO' && d.commentId == '' && validId(d.targetOwnerId)
+            && d.contentPreview == get(profile(d.targetOwnerId)).data.username
+            && samePhoto(d.targetId, 'avatar-' + d.targetOwnerId,
+              get(/databases/$(database)/documents/avatars/$(d.targetOwnerId)).data.photo))
+          || (validId(d.commentId) && validDiscussion(d)));
+      }
+      function validReason(d) {
+        return d.description is string && d.description.size() <= 500
+          && (d.reason in ['SPAM','INAPPROPRIATE']
+            || (d.reason == 'OTHER' && d.description.matches('(?s).*\\S.*'))
+            || (d.targetType == 'RECIPE' && d.reason in ['MISLEADING','DANGEROUS','DUPLICATE'])
+            || (d.targetType == 'COMMENT' && d.reason in ['OFFENSIVE','HARASSMENT','HATE'])
+            || (d.targetType in ['RECIPE_PHOTO','COMMENT_PHOTO','PROFILE_PHOTO']
+              && d.reason in ['UNRELATED','COPYRIGHT']));
+      }
+      function validReport(d) {
+        return d.keys().hasOnly(['reporterId','targetType','targetId','targetOwnerId','recipeId',
+            'commentId','contentPreview','reason','description','status','createdAt'])
+          && owner(d.reporterId) && d.status == 'NEW' && d.createdAt == request.time
+          && validReason(d) && validTarget(d)
+          && getAfter(reportKey(d.reporterId, d.targetId)).data.id == id;
+      }
+      allow read: if signedIn() && owner(resource.data.reporterId);
+      allow create: if signedIn() && validReport(request.resource.data);
+      allow update: if signedIn() && owner(resource.data.reporterId) && resource.data.status == 'NEW'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','withdrawnAt'])
+        && request.resource.data.status == 'WITHDRAWN' && request.resource.data.withdrawnAt == request.time;
+    }
+
     match /profiles/{uid} {
       function validName(name) {
         return name is string && name.matches('[a-zA-Z0-9._]{3,30}') && !name.matches('__.*__');

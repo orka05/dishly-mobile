@@ -15,6 +15,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.dishly.R;
+import com.bumptech.glide.Glide;
+import com.dishly.domain.model.Report.Target;
+import com.dishly.domain.model.Report.Type;
+import com.dishly.ui.report.ReportBottomSheet;
 import com.dishly.ui.NavigationViewModel;
 import com.dishly.ui.auth.AuthViewModel;
 import com.dishly.domain.model.RecipeComment;
@@ -34,6 +38,7 @@ public final class RecipeFragment extends Fragment {
     private TextView score;
     private EditText input;
     private List<RecipeComment> comments = Collections.emptyList();
+    private final Map<ImageView, RecipeComment> portraits = new HashMap<>();
     private boolean sending, loading;
     private int generation;
 
@@ -73,6 +78,8 @@ public final class RecipeFragment extends Fragment {
         draft = new ViewModelProvider(this).get(RecipeViewModel.class);
         NavigationViewModel navigation = new ViewModelProvider(requireActivity()).get(NavigationViewModel.class);
         page = new RecipePage(requireContext(), navigation::openAccount, draft);
+        reportMenu(page.reportCover, R.string.report_photo, Type.RECIPE_PHOTO);
+        reportMenu(page.reportRecipe, R.string.report_recipe, Type.RECIPE);
         LinearLayout rating = page.card(page.body);
         LinearLayout title = page.row(rating);
         page.text(title, "Your rating", 18, INK, true);
@@ -141,6 +148,10 @@ public final class RecipeFragment extends Fragment {
 
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
+        draft.avatarChanged.observe(getViewLifecycleOwner(), uid -> {
+            for (Map.Entry<ImageView, RecipeComment> entry : portraits.entrySet())
+                if (uid.equals(entry.getValue().uid)) bindAvatar(entry.getKey(), entry.getValue());
+        });
         draft.ratings.observe(getViewLifecycleOwner(), summary -> {
             if (summary == null) {
                 page.average.setText(com.dishly.R.string.recipe_unavailable);
@@ -201,6 +212,7 @@ public final class RecipeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        portraits.clear();
         draft.text = input.getText().toString();
         generation++;
         loading = sending = false;
@@ -213,7 +225,41 @@ public final class RecipeFragment extends Fragment {
             Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
     }
 
+    private void reportMenu(View anchor, int label, Type type) {
+        anchor.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(requireContext(), v);
+            menu.getMenu().add(label).setOnMenuItemClickListener(item -> {
+                ReportBottomSheet.open(getChildFragmentManager(), new Target(type, "", "", Target.TITLE, null));
+                return true;
+            });
+            menu.show();
+        });
+    }
+
+    private void bindAvatar(ImageView image, RecipeComment doc) {
+        byte[] photo = draft.avatars.get(doc.uid);
+        image.setVisibility(photo == null ? View.GONE : View.VISIBLE);
+        image.setContentDescription(doc.author);
+        if (photo == null) return;
+        Glide.with(this).load(photo).circleCrop().into(image);
+        image.setOnClickListener(v -> preview(photo, doc.own ? null :
+                new Target(Type.PROFILE_PHOTO, doc.uid, "", doc.author, photo)));
+    }
+
+    private void preview(byte[] bytes, Target target) {
+        ImageView full = new ImageView(requireContext());
+        full.setAdjustViewBounds(true);
+        Glide.with(this).load(bytes).fitCenter().into(full);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(requireContext()).setView(full)
+                .setPositiveButton(R.string.report_close, null);
+        if (target != null) dialog.setNegativeButton(target.type == Type.PROFILE_PHOTO
+                ? R.string.report_avatar : R.string.report_photo,
+                (d, which) -> ReportBottomSheet.open(getChildFragmentManager(), target));
+        dialog.show();
+    }
+
     private void render() {
+        portraits.clear();
         sort.setText(draft.newest ? "Newest first" : "Oldest first");
         boolean focused = input.hasFocus();
         list.removeAllViews();
@@ -232,7 +278,11 @@ public final class RecipeFragment extends Fragment {
                 addGap(card);
             if (doc.id.equals(draft.parent))
                 anchor = card;
-            page.text(card, doc.author, 17, INK, true);
+            LinearLayout author = page.row(card);
+            ImageView avatar = page.icon(author, 0, 48, 48);
+            portraits.put(avatar, doc);
+            bindAvatar(avatar, doc);
+            page.text(author, doc.author, 17, INK, true);
             Date date = doc.created;
             if (date != null)
                 page.text(card, DateFormat.getDateTimeInstance(
@@ -248,10 +298,15 @@ public final class RecipeFragment extends Fragment {
             page.text(card, doc.text, 16, INK, false);
             LinearLayout images = page.row(card);
             for (byte[] photo : doc.photos)
-                thumbnail(images, photo, false);
+                thumbnail(images, photo, false, doc);
             LinearLayout actions = page.row(card);
             page.action(actions, "Reply", () -> compose(doc, false, card));
-            if (doc.own) {
+            if (!doc.own) {
+                page.space(actions);
+                page.action(actions, getString(R.string.report_comment), () ->
+                        ReportBottomSheet.open(getChildFragmentManager(),
+                                new Target(Type.COMMENT, doc.uid, doc.id, doc.text, null)));
+            } else {
                 page.space(actions);
                 page.action(actions, "Edit", () -> compose(doc, true, null));
                 page.action(actions, "Delete", () -> new AlertDialog.Builder(requireContext())
@@ -282,7 +337,7 @@ public final class RecipeFragment extends Fragment {
         editor.setLayoutParams(params);
     }
 
-    private void thumbnail(LinearLayout row, byte[] bytes, boolean removable) {
+    private void thumbnail(LinearLayout row, byte[] bytes, boolean removable, RecipeComment doc) {
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
@@ -301,10 +356,8 @@ public final class RecipeFragment extends Fragment {
                     refresh();
                 }
             } else {
-                ImageView full = new ImageView(requireContext());
-                full.setAdjustViewBounds(true);
-                full.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.length));
-                new AlertDialog.Builder(requireContext()).setView(full).setPositiveButton("Close", null).show();
+                preview(bytes, doc.own ? null :
+                        new Target(Type.COMMENT_PHOTO, doc.uid, doc.id, doc.author, bytes));
             }
         });
     }
@@ -347,7 +400,7 @@ public final class RecipeFragment extends Fragment {
         mode.setText(draft.mode.isEmpty() ? "Add a comment" : draft.mode);
         previews.removeAllViews();
         for (byte[] photo : draft.photos)
-            thumbnail(previews, photo, true);
+            thumbnail(previews, photo, true, null);
         input.setEnabled(!sending);
         cancel.setVisibility(draft.mode.isEmpty() ? View.GONE : View.VISIBLE);
         cancel.setEnabled(!sending && !loading);

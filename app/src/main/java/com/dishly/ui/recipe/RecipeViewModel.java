@@ -12,6 +12,10 @@ import com.dishly.domain.repository.Subscription;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 public final class RecipeViewModel extends AndroidViewModel {
     enum SaveState {
@@ -20,6 +24,25 @@ public final class RecipeViewModel extends AndroidViewModel {
 
     private final RecipeRepository repository;
     private Subscription subscription;
+    private final Map<String, Subscription> portraits = new HashMap<>();
+    final Map<String, byte[]> avatars = new HashMap<>();
+    final MutableLiveData<String> avatarChanged = new MutableLiveData<>();
+
+    private void observeAuthors(List<RecipeComment> rows) {
+        Set<String> authors = new HashSet<>();
+        if (rows != null) for (RecipeComment row : rows) authors.add(row.uid);
+        for (String uid : new HashSet<>(portraits.keySet())) {
+            if (!authors.contains(uid)) portraits.remove(uid).remove();
+        }
+        avatars.keySet().retainAll(authors);
+        for (String uid : authors) {
+            if (portraits.containsKey(uid)) continue;
+            portraits.put(uid, AppDependencies.reports().avatar(uid, (bytes, error) -> {
+                avatars.put(uid, bytes);
+                avatarChanged.setValue(uid);
+            }));
+        }
+    }
     final MutableLiveData<RatingSummary> ratings = new MutableLiveData<>();
     final MutableLiveData<List<RecipeComment>> comments = new MutableLiveData<>();
     final MutableLiveData<SaveState> saveState = new MutableLiveData<>(SaveState.IDLE);
@@ -38,13 +61,18 @@ public final class RecipeViewModel extends AndroidViewModel {
         if (subscription != null)
             return;
         subscription = repository.observe((summary, failure) -> ratings.setValue(summary),
-                (rows, failure) -> comments.setValue(rows));
+                (rows, failure) -> {
+                    observeAuthors(rows);
+                    comments.setValue(rows);
+                });
     }
 
     void stop() {
         if (subscription != null)
             subscription.remove();
         subscription = null;
+        for (Subscription portrait : portraits.values()) portrait.remove();
+        portraits.clear();
     }
 
     @Override

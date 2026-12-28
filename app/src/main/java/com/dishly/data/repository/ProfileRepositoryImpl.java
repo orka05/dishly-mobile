@@ -57,6 +57,10 @@ public final class ProfileRepositoryImpl implements ProfileRepository {
                 return Result.STALE;
             }
             transaction.update(account, changes);
+            if (photo != null) {
+                transaction.set(db.collection("avatars").document(uid),
+                        java.util.Collections.singletonMap("photo", changes.get("photo")));
+            }
             return Result.SAVED;
         }), callback);
     }

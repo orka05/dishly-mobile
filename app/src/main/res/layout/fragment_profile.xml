@@ -177,6 +177,19 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/my_reports"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/dm_sans_bold"
+            android:text="@string/my_reports"
+            android:textColor="@color/profile_accent"
+            app:backgroundTint="@color/profile_surface"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/profile_border" />
+
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/profile_tabs"
             android:layout_width="match_parent"
