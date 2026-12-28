@@ -23,7 +23,8 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     private final RecipeRepository repository;
-    private Subscription subscription;
+    private Subscription subscription, visibilityListener;
+    final MutableLiveData<RecipeRepository.Visibility> visibility = new MutableLiveData<>();
     private final Map<String, Subscription> portraits = new HashMap<>();
     final Map<String, byte[]> avatars = new HashMap<>();
     final MutableLiveData<String> avatarChanged = new MutableLiveData<>();
@@ -58,8 +59,16 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     void start() {
-        if (subscription != null)
-            return;
+        if (visibilityListener != null) return;
+        visibilityListener = repository.visibility((value, failure) -> {
+            visibility.setValue(value);
+            if (value == null || value == RecipeRepository.Visibility.REMOVED) stopDiscussion();
+            else startDiscussion();
+        });
+    }
+
+    private void startDiscussion() {
+        if (subscription != null) return;
         subscription = repository.observe((summary, failure) -> ratings.setValue(summary),
                 (rows, failure) -> {
                     observeAuthors(rows);
@@ -68,6 +77,12 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     void stop() {
+        if (visibilityListener != null) visibilityListener.remove();
+        visibilityListener = null;
+        stopDiscussion();
+    }
+
+    private void stopDiscussion() {
         if (subscription != null)
             subscription.remove();
         subscription = null;

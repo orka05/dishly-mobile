@@ -13,12 +13,12 @@ suffix = uuid.uuid4().hex[:10]
 user, author = "test" + suffix, "chef" + suffix
 
 
-def token(uid):
+def token(uid, admin=False):
     def encode(obj):
         return base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip("=")
     now = int(time.time())
     return encode({"alg": "none"}) + "." + encode({
-        "sub": uid, "user_id": uid, "email_verified": True, "iat": now, "exp": now + 3600,
+        "admin": admin, "sub": uid, "user_id": uid, "email_verified": True, "iat": now, "exp": now + 3600,
         "aud": "demo-dishly", "iss": "https://securetoken.google.com/demo-dishly"}) + "."
 
 
@@ -61,10 +61,10 @@ call("/avatars/" + author, token(user))
 commit(token(author), write("avatars/" + author, {"photo": photo, "bio": "private"}), denied=True)
 
 
-def submit(kind, key, preview, owner="", comment="", uid=user, denied=False):
+def submit(kind, key, preview, owner="", comment="", uid=user, denied=False, name=None):
     rid = uuid.uuid4().hex
     commit(token(uid), write("reports/" + rid, {
-        "reporterId": uid, "targetType": kind, "targetId": key, "targetOwnerId": owner,
+        "reporterId": uid, "reporterName": name or uid, "targetType": kind, "targetId": key, "targetOwnerId": owner,
         "commentId": comment, "recipeId": "lemon-chicken-orzo", "contentPreview": preview,
         "reason": "SPAM", "description": "", "status": "NEW"}, "createdAt"),
         write("profiles/" + uid + "/reportKeys/" + key, {"id": rid}), denied=denied)
@@ -72,6 +72,7 @@ def submit(kind, key, preview, owner="", comment="", uid=user, denied=False):
 
 
 recipe = ("RECIPE", "recipe-lemon-chicken-orzo", "Lemon Chicken & Orzo")
+submit(*recipe, name=author, denied=True)
 rid = submit(*recipe)
 submit(*recipe, denied=True)
 call("/reports/" + rid, token(user))
@@ -92,11 +93,82 @@ for decision in ["ACCEPTED", "REJECTED"]:
     withdraw["updateMask"] = {"fieldPaths": ["status"]}
     commit(token(user), withdraw, denied=True)
 
-submit("RECIPE_PHOTO", "cover-lemon-chicken-orzo-v1", recipe[2])
+cover_id = submit("RECIPE_PHOTO", "cover-lemon-chicken-orzo-v1", recipe[2])
 comment = ("COMMENT", "comment-" + suffix, "text", author, suffix)
 submit(*comment, uid=author, denied=True)
-submit(*comment)
-submit("COMMENT_PHOTO", "attachment-" + suffix + "-" + hash_id, author, author, suffix)
+comment_id = submit(*comment)
+attachment_id = submit("COMMENT_PHOTO", "attachment-" + suffix + "-" + hash_id, author, author, suffix)
 submit("PROFILE_PHOTO", "avatar-" + author + "-invalid", author, author, denied=True)
-submit("PROFILE_PHOTO", "avatar-" + author + "-" + hash_id, author, author)
-print("Report rules passed")
+avatar_id = submit("PROFILE_PHOTO", "avatar-" + author + "-" + hash_id, author, author)
+admin = "admin" + suffix
+commit("owner", write("profiles/" + admin, {"username": admin}))
+moderator = token(admin, True)
+call("/reports/" + comment_id, moderator)
+call("/reports/" + rid, moderator, denied=True)
+call("/profiles/" + author, moderator, denied=True)
+query = {"structuredQuery": {"from": [{"collectionId": "reports"}], "where": {"fieldFilter": {
+    "field": {"fieldPath": "status"}, "op": "IN",
+    "value": {"arrayValue": {"values": [{"stringValue": value}
+                                         for value in ("NEW", "ACCEPTED", "REJECTED")]}}}}}}
+call(":runQuery", moderator, query)
+call(":runQuery", token(user), query, denied=True)
+
+
+def decision(report_id, remove=False, reject=None):
+    fields = {"status": "REJECTED" if reject is not None else "ACCEPTED",
+              "resolvedBy": admin, "removed": {"booleanValue": remove}}
+    if reject is not None:
+        fields["rejectionReason"] = reject
+    op = write("reports/" + report_id, fields, "resolvedAt")
+    op["updateMask"] = {"fieldPaths": list(fields)}
+    return op
+
+
+def removal(report_id, key):
+    return decision(report_id, True), write("moderation/" + key, {"reportId": report_id})
+
+
+def delete(path):
+    return {"delete": BASE + "/" + path}
+
+
+commit(moderator, decision(rid), denied=True)
+report_id = submit(*recipe)
+commit(token(admin), decision(report_id), denied=True)
+commit(moderator, decision(report_id, reject="   "), denied=True)
+commit(moderator, decision(report_id, True, "reason"), denied=True)
+commit(moderator, decision(report_id, reject="reason"))
+commit(moderator, decision(report_id), denied=True)
+commit(moderator, decision(submit(*recipe)))
+
+path = "recipes/lemon-chicken-orzo/comments/" + suffix
+commit(moderator, delete(path), denied=True)
+commit(moderator, decision(comment_id, True), denied=True)
+commit(moderator, *removal(comment_id, "comment-" + suffix), denied=True)
+photos = write(path, {"photos": {"arrayValue": {"values": [photo]}}})
+photos["updateMask"] = {"fieldPaths": ["photos"]}
+commit(moderator, *removal(attachment_id, "comment-" + suffix), photos, denied=True)
+photos["update"]["fields"]["photos"]["arrayValue"]["values"] = [{"bytesValue": "YWJk"}]
+commit(moderator, *removal(attachment_id, "comment-" + suffix), photos)
+text_update = write(path, {"text": "Changed"})
+text_update["updateMask"] = {"fieldPaths": ["text"]}
+commit("owner", text_update)
+commit(moderator, *removal(comment_id, "comment-" + suffix), delete(path), denied=True)
+text_update["update"]["fields"]["text"]["stringValue"] = "text"
+commit("owner", text_update)
+commit(moderator, *removal(comment_id, "comment-" + suffix), delete(path))
+
+profile = write("profiles/" + author, {})
+profile["updateMask"] = {"fieldPaths": ["photo"]}
+commit(moderator, *removal(avatar_id, "avatar-" + author), delete("avatars/" + author), denied=True)
+commit("owner", write("avatars/" + author, {"photo": {"bytesValue": "YWJk"}}))
+commit(moderator, *removal(avatar_id, "avatar-" + author), delete("avatars/" + author), profile, denied=True)
+commit("owner", write("avatars/" + author, {"photo": photo}))
+commit(moderator, *removal(avatar_id, "avatar-" + author), delete("avatars/" + author), profile)
+commit(moderator, *removal(cover_id, "cover-lemon-chicken-orzo-v1"))
+submit("RECIPE_PHOTO", "cover-lemon-chicken-orzo-v1", recipe[2], denied=True)
+commit(moderator, *removal(submit(*recipe), recipe[1]))
+call("/moderation/" + recipe[1], token(user))
+submit(*recipe, denied=True)
+commit("owner", delete("moderation/" + recipe[1]), delete("moderation/cover-lemon-chicken-orzo-v1"))
+print("User and admin report rules passed")

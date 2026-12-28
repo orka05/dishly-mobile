@@ -1,6 +1,8 @@
 package com.dishly;
 
 import android.content.Context;
+import com.dishly.data.repository.ModerationRepositoryImpl;
+import com.dishly.domain.repository.ModerationRepository;
 import com.dishly.data.repository.ReportRepositoryImpl;
 import com.dishly.domain.repository.ReportRepository;
 import com.dishly.data.repository.AuthRepositoryImpl;
@@ -15,6 +17,7 @@ import com.dishly.domain.repository.RecipeRepository;
 public final class AppDependencies {
     private AppDependencies() {}
 
+    public static ModerationRepository moderation() { return new ModerationRepositoryImpl(); }
     public static ReportRepository reports() { return new ReportRepositoryImpl(); }
     public static AuthRepository auth() { return new AuthRepositoryImpl(); }
     public static CatalogRepository catalog() { return new CatalogRepositoryImpl(); }

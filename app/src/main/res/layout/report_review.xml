@@ -1,0 +1,106 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/report_field"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/review_status"
+            style="@style/ReviewLabel"
+            android:textColor="@color/profile_accent" />
+
+        <TextView
+            android:id="@+id/review_reporter"
+            style="@style/ReviewText" />
+
+        <TextView
+            android:id="@+id/review_content"
+            style="@style/ReviewLabel"
+            android:textSize="20sp" />
+
+        <ImageView
+            android:id="@+id/review_image"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/report_photo"
+            android:maxHeight="320dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/review_context"
+            style="@style/ReviewText" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/review_open"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/mod_open"
+            android:textColor="@color/profile_accent" />
+
+        <TextView
+            style="@style/ReviewLabel"
+            android:text="@string/mod_reason" />
+
+        <TextView
+            android:id="@+id/review_reason"
+            style="@style/ReviewText"
+            android:fontFamily="@font/dm_sans_bold"
+            android:textColor="@color/splash_text" />
+
+        <TextView
+            android:id="@+id/review_description"
+            style="@style/ReviewText" />
+
+        <TextView
+            android:id="@+id/review_date"
+            style="@style/ReviewText" />
+
+        <TextView
+            android:id="@+id/review_rejected"
+            style="@style/ReviewLabel"
+            android:text="@string/mod_rejected" />
+
+        <TextView
+            android:id="@+id/review_decision"
+            style="@style/ReviewText" />
+
+        <ProgressBar
+            android:id="@+id/review_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:indeterminate="true" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/review_accept"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:minHeight="56dp"
+            android:text="@string/mod_accept"
+            android:textColor="@color/splash_text"
+            app:backgroundTint="@color/report_submit"
+            app:cornerRadius="16dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/review_reject"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/mod_reject"
+            android:textColor="@color/auth_error"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/profile_border" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

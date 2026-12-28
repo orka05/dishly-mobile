@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 public final class NavigationViewModel extends ViewModel {
-    public enum Destination { RECIPE, ACCOUNT, CATALOG, REPORTS }
+    public enum Destination { RECIPE, ACCOUNT, CATALOG, REPORTS, MODERATION }
 
     private final MutableLiveData<Destination> current = new MutableLiveData<>(Destination.RECIPE);
 
@@ -23,8 +23,14 @@ public final class NavigationViewModel extends ViewModel {
         if (current.getValue() == Destination.ACCOUNT) current.setValue(Destination.REPORTS);
     }
 
+    public void openModeration() {
+        if (current.getValue() == Destination.ACCOUNT) current.setValue(Destination.MODERATION);
+    }
+
     public void back() {
-        if (current.getValue() == Destination.CATALOG || current.getValue() == Destination.REPORTS) current.setValue(Destination.ACCOUNT);
+        Destination from = current.getValue();
+        if (from == Destination.CATALOG || from == Destination.REPORTS || from == Destination.MODERATION)
+            current.setValue(Destination.ACCOUNT);
         else reset();
     }
 

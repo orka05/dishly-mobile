@@ -1,0 +1,29 @@
+<resources>
+    <string name="manage_reports">Upravljanje prijavama</string>
+    <string name="mod_title">Prijave</string>
+    <string name="mod_back">‹  Prijave</string>
+    <string name="mod_active">Aktivne (%1$d)</string>
+    <string name="mod_processed">Obrađene</string>
+    <string name="mod_empty">Nema prijava u ovoj kartici.</string>
+    <string name="mod_reporter">Podnosilac prijave · %1$s</string>
+    <string name="mod_resolved">Obrađeno %1$s</string>
+    <string name="mod_reason">Razlog prijave</string>
+    <string name="mod_reject">Odbij prijavu</string>
+    <string name="mod_accept">Prihvati prijavu</string>
+    <string name="mod_remove">Ukloni prijavljeni sadržaj</string>
+    <string name="mod_remove_comment">Obriši komentar i priložene fotografije</string>
+    <string name="mod_remove_recipe">Sakrij recept i diskusiju svim korisnicima</string>
+    <string name="mod_removed">Sadržaj je uklonjen</string>
+    <string name="mod_keep">Prihvati bez uklanjanja</string>
+    <string name="mod_accept_remove">Prihvati i ukloni</string>
+    <string name="mod_changed">Sadržaj je izmenjen ili uklonjen. I dalje možeš da odlučiš o prijavi.</string>
+    <string name="mod_reject_hint">Razlog odbijanja *</string>
+    <string name="mod_reject_info">Podnosilac prijave će videti obrazloženje.</string>
+    <string name="mod_rejected">Razlog odbijanja</string>
+    <string name="mod_reject_send">Odbij i obavesti</string>
+    <string name="mod_saved">Odluka je sačuvana</string>
+    <string name="mod_open">Otvori recept</string>
+    <string name="mod_preview_error">Učitavanje sadržaja nije uspelo. Dodirni za novi pokušaj.</string>
+    <string name="mod_unavailable">Prijavljeni sadržaj više nije dostupan u prvobitnom obliku.</string>
+    <string name="recipe_removed">Ovaj recept je uklonjen.</string>
+</resources>

@@ -39,6 +39,28 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
         preferences = context.getSharedPreferences("recipe", Context.MODE_PRIVATE);
     }
 
+    @Override public Subscription visibility(Callback<Visibility> callback) {
+        CollectionReference markers = FirebaseFirestore.getInstance().collection("moderation");
+        Boolean[] hidden = new Boolean[2];
+        ListenerRegistration[] listeners = new ListenerRegistration[2];
+        String[] keys = {"recipe-lemon-chicken-orzo", "cover-lemon-chicken-orzo-v1"};
+        for (int i = 0; i < keys.length; i++) {
+            int index = i;
+            listeners[i] = markers.document(keys[i]).addSnapshotListener((snapshot, error) -> {
+                if (error != null) {
+                    hidden[index] = null;
+                    callback.complete(null, FirebaseResult.failure(error));
+                    return;
+                }
+                hidden[index] = snapshot.exists();
+                if (hidden[0] != null && hidden[1] != null)
+                    callback.complete(hidden[0] ? Visibility.REMOVED :
+                            hidden[1] ? Visibility.NO_COVER : Visibility.VISIBLE, null);
+            });
+        }
+        return () -> { for (ListenerRegistration listener : listeners) listener.remove(); };
+    }
+
     @Override
     public boolean favorite() {
         return preferences.getBoolean("favorite-" + uid, false);

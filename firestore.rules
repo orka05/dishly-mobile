@@ -13,10 +13,63 @@ service cloud.firestore {
         && exists(profile(request.auth.uid));
     }
 
+    function marker(keyId) { return /databases/$(database)/documents/moderation/$(keyId); }
+    function recipeVisible() { return !exists(marker('recipe-lemon-chicken-orzo')); }
+    function commentPath(id) {
+      return /databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(id);
+    }
+    function avatarPath(uid) { return /databases/$(database)/documents/avatars/$(uid); }
+    function samePhoto(keyId, prefix, photo) {
+      return keyId == prefix + '-' + hashing.sha256(photo).toHexString().lower();
+    }
+    // Only a simultaneous NEW -> ACCEPTED decision authorizes a removal.
+    function removing(keyId, type) {
+      let path = reportPath(getAfter(marker(keyId)).data.reportId);
+      let d = getAfter(path).data;
+      return get(path).data.status == 'NEW' && d.status == 'ACCEPTED' && d.removed
+        && d.targetType == type && d.resolvedBy == request.auth.uid;
+    }
+    function removedAttachment(d, before, after) {
+      let removed = before.removeAll(after);
+      return removed.size() > 0 && after == before.removeAll([removed[0]])
+        && samePhoto(d.targetId, 'attachment-' + d.commentId, removed[0]);
+    }
+    function removedComment(d) {
+      let path = commentPath(d.commentId);
+      let c = get(path).data;
+      return c.uid == d.targetOwnerId &&
+        ((d.targetType == 'COMMENT' && d.contentPreview == c.text && !existsAfter(path))
+        || (d.targetType == 'COMMENT_PHOTO' &&
+          removedAttachment(d, c.photos, getAfter(path).data.photos)));
+    }
+    function removedAvatar(d) {
+      let uid = d.targetOwnerId;
+      let photo = get(avatarPath(uid)).data.photo;
+      return samePhoto(d.targetId, 'avatar-' + uid, photo)
+        && get(profile(uid)).data.photo == photo && !existsAfter(avatarPath(uid))
+        && !('photo' in getAfter(profile(uid)).data);
+    }
+    function removalKey(d) {
+      return d.targetType == 'PROFILE_PHOTO' ? 'avatar-' + d.targetOwnerId
+        : (d.commentId != '' ? 'comment-' + d.commentId : d.targetId);
+    }
+    match /moderation/{keyId} {
+      function validRemoval(id) {
+        let d = getAfter(reportPath(id)).data;
+        return validId(id) && removalKey(d) == keyId && removing(keyId, d.targetType)
+          && ((d.targetType in ['RECIPE','RECIPE_PHOTO'] && resource == null && recipeVisible())
+            || (d.targetType == 'PROFILE_PHOTO' && removedAvatar(d))
+            || (d.commentId != '' && removedComment(d)));
+      }
+      allow get: if signedIn() && keyId in ['recipe-lemon-chicken-orzo','cover-lemon-chicken-orzo-v1'];
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['reportId'])
+        && validRemoval(request.resource.data.reportId);
+    }
+
     match /recipes/lemon-chicken-orzo {
       match /ratings/{uid} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && owner(uid)
+        allow read: if signedIn() && recipeVisible();
+        allow create, update: if signedIn() && recipeVisible() && owner(uid)
           && request.resource.data.keys().hasOnly(['stars'])
           && request.resource.data.stars is int && request.resource.data.stars in [1,2,3,4,5];
       }
@@ -38,16 +91,20 @@ service cloud.firestore {
             && (d.parent == '' || (validId(d.parent) && d.parent != id
               && exists(/databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(d.parent))));
         }
-        allow read: if signedIn();
-        allow create: if signedIn() && validComment(request.resource.data);
-        allow update: if signedIn() && owner(resource.data.uid)
+        allow read: if signedIn() && (recipeVisible() || admin());
+        allow create: if signedIn() && recipeVisible() && validComment(request.resource.data);
+        allow update: if signedIn() && recipeVisible() && owner(resource.data.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','photos'])
           && validBody(request.resource.data);
-        allow delete: if signedIn() && owner(resource.data.uid);
+        allow update: if admin() && removing('comment-' + id, 'COMMENT_PHOTO')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photos']);
+        allow delete: if (signedIn() && owner(resource.data.uid))
+          || (admin() && removing('comment-' + id, 'COMMENT'));
       }
     }
 
     match /avatars/{uid} {
+      allow delete: if admin() && removing('avatar-' + uid, 'PROFILE_PHOTO');
       allow get: if signedIn();
       allow create, update: if owner(uid) && signedIn()
         && request.resource.data.keys().hasOnly(['photo'])
@@ -73,9 +130,6 @@ service cloud.firestore {
     }
 
     match /reports/{id} {
-      function samePhoto(keyId, prefix, photo) {
-        return keyId == prefix + '-' + hashing.sha256(photo).toHexString().lower();
-      }
       function validDiscussion(d) {
         let c = get(/databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(d.commentId)).data;
         return c.uid == d.targetOwnerId && (
@@ -107,13 +161,28 @@ service cloud.firestore {
               && d.reason in ['UNRELATED','COPYRIGHT']));
       }
       function validReport(d) {
-        return d.keys().hasOnly(['reporterId','targetType','targetId','targetOwnerId','recipeId',
+        return d.keys().hasOnly(['reporterId','reporterName','targetType','targetId','targetOwnerId','recipeId',
             'commentId','contentPreview','reason','description','status','createdAt'])
           && owner(d.reporterId) && d.status == 'NEW' && d.createdAt == request.time
+          && (!('reporterName' in d) || d.reporterName == get(profile(request.auth.uid)).data.username)
           && validReason(d) && validTarget(d)
+          && (d.targetType == 'PROFILE_PHOTO' || recipeVisible())
+          && (d.targetType != 'RECIPE_PHOTO' || !exists(marker('cover-lemon-chicken-orzo-v1')))
           && getAfter(reportKey(d.reporterId, d.targetId)).data.id == id;
       }
-      allow read: if signedIn() && owner(resource.data.reporterId);
+      function validDecision(d) {
+        return resource.data.status == 'NEW' && d.resolvedAt == request.time
+          && owner(d.resolvedBy) && d.removed is bool
+          && d.diff(resource.data).affectedKeys().hasOnly(
+            ['status','resolvedAt','resolvedBy','rejectionReason','removed'])
+          && ((d.status == 'REJECTED' && !d.removed && d.rejectionReason is string
+              && d.rejectionReason.size() <= 500 && d.rejectionReason.matches('(?s).*\\S.*'))
+            || (d.status == 'ACCEPTED' && !('rejectionReason' in d)
+              && (!d.removed || getAfter(marker(removalKey(d))).data.reportId == id)));
+      }
+      allow read: if signedIn() && (owner(resource.data.reporterId)
+        || (admin() && resource.data.status in ['NEW','ACCEPTED','REJECTED']));
+      allow update: if admin() && validDecision(request.resource.data);
       allow create: if signedIn() && validReport(request.resource.data);
       allow update: if signedIn() && owner(resource.data.reporterId) && resource.data.status == 'NEW'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','withdrawnAt'])
@@ -121,6 +190,9 @@ service cloud.firestore {
     }
 
     match /profiles/{uid} {
+      allow update: if admin() && removing('avatar-' + uid, 'PROFILE_PHOTO')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo'])
+        && !('photo' in request.resource.data);
       function validName(name) {
         return name is string && name.matches('[a-zA-Z0-9._]{3,30}') && !name.matches('__.*__');
       }
