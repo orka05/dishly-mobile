@@ -13,13 +13,77 @@ service cloud.firestore {
         && exists(profile(request.auth.uid));
     }
 
+    function marker(keyId) { return /databases/$(database)/documents/moderation/$(keyId); }
+    function recipeNames() {
+      return {
+        'lemon-chicken-orzo': 'Lemon Chicken & Orzo',
+        'roasted-pumpkin-soup': 'Roasted Pumpkin Soup',
+        'mediterranean-grain-bowl': 'Mediterranean Grain Bowl',
+        'creamy-tomato-pasta': 'Creamy Tomato Pasta',
+        'salmon-avocado-bowl': 'Salmon & Avocado Bowl',
+        'chipotle-shrimp-tacos': 'Chipotle Shrimp Tacos',
+        'spinach-ricotta-lasagna': 'Spinach & Ricotta Lasagna',
+        'berry-yogurt-granola': 'Berry & Yogurt Granola'
+      };
+    }
+    function recipeVisible(id) { return !exists(marker('recipe-' + id)); }
+    function discussionKey(recipe, id) {
+      return recipe == 'lemon-chicken-orzo' ? id : recipe + ':' + id;
+    }
+    function commentPath(recipeId, id) {
+      return /databases/$(database)/documents/recipes/$(recipeId)/comments/$(id);
+    }
+    function avatarPath(uid) { return /databases/$(database)/documents/avatars/$(uid); }
+    function samePhoto(keyId, prefix, photo) {
+      return keyId == prefix + '-' + hashing.sha256(photo).toHexString().lower();
+    }
+    // Only a simultaneous NEW -> ACCEPTED decision authorizes a removal.
+    function removing(keyId, type) {
+      let path = reportPath(getAfter(marker(keyId)).data.reportId);
+      let d = getAfter(path).data;
+      return get(path).data.status == 'NEW' && d.status == 'ACCEPTED' && d.removed
+        && d.targetType == type && d.resolvedBy == request.auth.uid;
+    }
+    function removedAttachment(d, before, after) {
+      let removed = before.removeAll(after);
+      return removed.size() > 0 && after == before.removeAll([removed[0]])
+        && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), removed[0]);
+    }
+    function removedComment(d) {
+      let path = commentPath(d.recipeId, d.commentId);
+      let c = get(path).data;
+      return c.uid == d.targetOwnerId &&
+        ((d.targetType == 'COMMENT' && d.contentPreview == c.text && !existsAfter(path))
+        || (d.targetType == 'COMMENT_PHOTO' &&
+          removedAttachment(d, c.photos, getAfter(path).data.photos)));
+    }
+    function removedAvatar(d) {
+      let uid = d.targetOwnerId;
+      let photo = get(avatarPath(uid)).data.photo;
+      return samePhoto(d.targetId, 'avatar-' + uid, photo)
+        && get(profile(uid)).data.photo == photo && !existsAfter(avatarPath(uid))
+        && !('photo' in getAfter(profile(uid)).data);
+    }
+    function removalKey(d) {
+      return d.targetType == 'PROFILE_PHOTO' ? 'avatar-' + d.targetOwnerId
+        : (d.commentId != '' ? 'comment-' + discussionKey(d.recipeId, d.commentId) : d.targetId);
+    }
+    match /moderation/{keyId} {
+      function validRemoval(id) {
+        let d = getAfter(reportPath(id)).data;
+        return validId(id) && removalKey(d) == keyId && removing(keyId, d.targetType)
+          && ((d.targetType in ['RECIPE','RECIPE_PHOTO'] && resource == null && recipeVisible(d.recipeId))
+            || (d.targetType == 'PROFILE_PHOTO' && removedAvatar(d))
+            || (d.commentId != '' && removedComment(d)));
+      }
+      allow get: if signedIn() && keyId.matches('(recipe|cover)-[a-z0-9-]+');
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['reportId'])
+        && validRemoval(request.resource.data.reportId);
+    }
+
     match /recipes/{recipeId} {
       function canUseRecipe() {
-        return signedIn() && recipeId in [
-          'lemon-chicken-orzo', 'roasted-pumpkin-soup', 'mediterranean-grain-bowl',
-          'creamy-tomato-pasta', 'salmon-avocado-bowl', 'chipotle-shrimp-tacos',
-          'spinach-ricotta-lasagna', 'berry-yogurt-granola'
-        ];
+        return signedIn() && recipeId in recipeNames() && recipeVisible(recipeId);
       }
       match /ratings/{uid} {
         allow read: if canUseRecipe();
@@ -46,16 +110,108 @@ service cloud.firestore {
             && (d.parent == '' || (validId(d.parent) && d.parent != id
               && exists(/databases/$(database)/documents/recipes/$(recipeId)/comments/$(d.parent))));
         }
-        allow read: if canUseRecipe();
+        allow read: if canUseRecipe() || (admin() && recipeId in recipeNames());
         allow create: if canUseRecipe() && validComment(request.resource.data);
         allow update: if canUseRecipe() && owner(resource.data.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','photos'])
           && validBody(request.resource.data);
-        allow delete: if canUseRecipe() && owner(resource.data.uid);
+        allow update: if admin() && removing('comment-' + discussionKey(recipeId, id), 'COMMENT_PHOTO')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photos']);
+        allow delete: if (canUseRecipe() && owner(resource.data.uid))
+          || (admin() && removing('comment-' + discussionKey(recipeId, id), 'COMMENT'));
       }
     }
 
+    match /avatars/{uid} {
+      allow delete: if admin() && removing('avatar-' + uid, 'PROFILE_PHOTO');
+      allow get: if signedIn();
+      allow create, update: if owner(uid) && signedIn()
+        && request.resource.data.keys().hasOnly(['photo'])
+        && request.resource.data.photo is bytes
+        && request.resource.data.photo == getAfter(profile(uid)).data.photo;
+    }
+
+    function reportPath(id) { return /databases/$(database)/documents/reports/$(id); }
+    function reportKey(uid, keyId) {
+      return /databases/$(database)/documents/profiles/$(uid)/reportKeys/$(keyId);
+    }
+
+    // A per-user pointer lets concurrent submissions agree on one active report.
+    match /profiles/{uid}/reportKeys/{keyId} {
+      function next(id) {
+        let d = getAfter(reportPath(id)).data;
+        return validId(id) && !exists(reportPath(id)) && d.reporterId == uid && d.targetId == keyId;
+      }
+      allow get: if owner(uid) && signedIn();
+      allow create, update: if owner(uid) && signedIn()
+        && request.resource.data.keys().hasOnly(['id']) && next(request.resource.data.id)
+        && (resource == null || get(reportPath(resource.data.id)).data.status != 'NEW');
+    }
+
+    match /reports/{id} {
+      function validDiscussion(d) {
+        let c = get(commentPath(d.recipeId, d.commentId)).data;
+        return c.uid == d.targetOwnerId && (
+          (d.targetType == 'COMMENT' && d.targetId == 'comment-' + discussionKey(d.recipeId, d.commentId)
+            && d.contentPreview == c.text)
+          || (d.targetType == 'COMMENT_PHOTO' && d.contentPreview == c.author
+            && ((c.photos.size() > 0 && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), c.photos[0]))
+              || (c.photos.size() > 1 && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), c.photos[1]))
+              || (c.photos.size() > 2 && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), c.photos[2])))));
+      }
+      function validTarget(d) {
+        return d.recipeId in recipeNames() && d.targetOwnerId != request.auth.uid
+          && ((d.commentId == '' && d.targetOwnerId == '' && d.contentPreview == recipeNames()[d.recipeId]
+            && ((d.targetType == 'RECIPE' && d.targetId == 'recipe-' + d.recipeId)
+              || (d.targetType == 'RECIPE_PHOTO' && d.targetId == 'cover-' + d.recipeId + '-v1')))
+          || (d.targetType == 'PROFILE_PHOTO' && d.commentId == '' && validId(d.targetOwnerId)
+            && d.contentPreview == get(profile(d.targetOwnerId)).data.username
+            && samePhoto(d.targetId, 'avatar-' + d.targetOwnerId,
+              get(/databases/$(database)/documents/avatars/$(d.targetOwnerId)).data.photo))
+          || (validId(d.commentId) && validDiscussion(d)));
+      }
+      function validReason(d) {
+        return d.description is string && d.description.size() <= 500
+          && (d.reason in ['SPAM','INAPPROPRIATE']
+            || (d.reason == 'OTHER' && d.description.matches('(?s).*\\S.*'))
+            || (d.targetType == 'RECIPE' && d.reason in ['MISLEADING','DANGEROUS','DUPLICATE'])
+            || (d.targetType == 'COMMENT' && d.reason in ['OFFENSIVE','HARASSMENT','HATE'])
+            || (d.targetType in ['RECIPE_PHOTO','COMMENT_PHOTO','PROFILE_PHOTO']
+              && d.reason in ['UNRELATED','COPYRIGHT']));
+      }
+      function validReport(d) {
+        return d.keys().hasOnly(['reporterId','reporterName','targetType','targetId','targetOwnerId','recipeId',
+            'commentId','contentPreview','reason','description','status','createdAt'])
+          && owner(d.reporterId) && d.status == 'NEW' && d.createdAt == request.time
+          && (!('reporterName' in d) || d.reporterName == get(profile(request.auth.uid)).data.username)
+          && validReason(d) && validTarget(d)
+          && (d.targetType == 'PROFILE_PHOTO' || recipeVisible(d.recipeId))
+          && (d.targetType != 'RECIPE_PHOTO' || !exists(marker('cover-' + d.recipeId + '-v1')))
+          && getAfter(reportKey(d.reporterId, d.targetId)).data.id == id;
+      }
+      function validDecision(d) {
+        return resource.data.status == 'NEW' && d.resolvedAt == request.time
+          && owner(d.resolvedBy) && d.removed is bool
+          && d.diff(resource.data).affectedKeys().hasOnly(
+            ['status','resolvedAt','resolvedBy','rejectionReason','removed'])
+          && ((d.status == 'REJECTED' && !d.removed && d.rejectionReason is string
+              && d.rejectionReason.size() <= 500 && d.rejectionReason.matches('(?s).*\\S.*'))
+            || (d.status == 'ACCEPTED' && !('rejectionReason' in d)
+              && (!d.removed || getAfter(marker(removalKey(d))).data.reportId == id)));
+      }
+      allow read: if signedIn() && (owner(resource.data.reporterId)
+        || (admin() && resource.data.status in ['NEW','ACCEPTED','REJECTED']));
+      allow update: if admin() && validDecision(request.resource.data);
+      allow create: if signedIn() && validReport(request.resource.data);
+      allow update: if signedIn() && owner(resource.data.reporterId) && resource.data.status == 'NEW'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','withdrawnAt'])
+        && request.resource.data.status == 'WITHDRAWN' && request.resource.data.withdrawnAt == request.time;
+    }
+
     match /profiles/{uid} {
+      allow update: if admin() && removing('avatar-' + uid, 'PROFILE_PHOTO')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo'])
+        && !('photo' in request.resource.data);
       function validName(name) {
         return name is string && name.matches('[a-zA-Z0-9._]{3,30}') && !name.matches('__.*__');
       }

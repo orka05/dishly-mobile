@@ -31,6 +31,7 @@ public final class ProfileFragment extends Fragment {
         AuthViewModel auth = activity.get(AuthViewModel.class);
         NavigationViewModel navigation = activity.get(NavigationViewModel.class);
         view.findViewById(R.id.profile_logout).setOnClickListener(button -> auth.logout());
+        view.findViewById(R.id.my_reports).setOnClickListener(v -> navigation.openReports());
         View options = view.findViewById(R.id.profile_options);
         model.access.observe(getViewLifecycleOwner(), access ->
                 options.setVisibility(access == AdminAccess.State.ALLOWED ? View.VISIBLE : View.GONE));
@@ -38,6 +39,10 @@ public final class ProfileFragment extends Fragment {
             PopupMenu menu = new PopupMenu(requireContext(), anchor);
             menu.getMenu().add(R.string.catalog_title).setOnMenuItemClickListener(item -> {
                 navigation.openCatalog();
+                return true;
+            });
+            menu.getMenu().add(R.string.manage_reports).setOnMenuItemClickListener(item -> {
+                navigation.openModeration();
                 return true;
             });
             menu.show();

@@ -5,6 +5,10 @@ import com.dishly.domain.model.RecipeComment;
 import java.util.List;
 
 public interface RecipeRepository {
+    enum Visibility { VISIBLE, NO_COVER, REMOVED }
+
+    Subscription visibility(Callback<Visibility> callback);
+
     boolean favorite();
 
     void setFavorite(boolean selected);

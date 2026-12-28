@@ -242,7 +242,10 @@ public final class HomeFragment extends Fragment {
             params.width = gridWidth / columns - params.leftMargin - params.rightMargin;
             card.setLayoutParams(params);
             ImageView photo = card.findViewById(R.id.home_photo);
-            Glide.with(this).load(recipe.photo).centerCrop().into(photo);
+            boolean showCover = model.showCover(recipe);
+            photo.setVisibility(showCover ? View.VISIBLE : View.INVISIBLE);
+            if (showCover) Glide.with(this).load(recipe.photo).centerCrop().into(photo);
+            else Glide.with(this).clear(photo);
             ((TextView) card.findViewById(R.id.home_name)).setText(recipe.name);
             ((TextView) card.findViewById(R.id.home_time)).setText(getString(R.string.home_minutes, recipe.minutes));
             double rating = model.rating(recipe);

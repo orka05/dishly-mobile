@@ -39,6 +39,28 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
         uid = Objects.requireNonNull(FirebaseAuth.getInstance().getUid());
     }
 
+    @Override public Subscription visibility(Callback<Visibility> callback) {
+        CollectionReference markers = FirebaseFirestore.getInstance().collection("moderation");
+        Boolean[] hidden = new Boolean[2];
+        ListenerRegistration[] listeners = new ListenerRegistration[2];
+        String[] keys = {"recipe-" + recipeId, "cover-" + recipeId + "-v1"};
+        for (int i = 0; i < keys.length; i++) {
+            int index = i;
+            listeners[i] = markers.document(keys[i]).addSnapshotListener((snapshot, error) -> {
+                if (error != null) {
+                    hidden[index] = null;
+                    callback.complete(null, FirebaseResult.failure(error));
+                    return;
+                }
+                hidden[index] = snapshot.exists();
+                if (hidden[0] != null && hidden[1] != null)
+                    callback.complete(hidden[0] ? Visibility.REMOVED :
+                            hidden[1] ? Visibility.NO_COVER : Visibility.VISIBLE, null);
+            });
+        }
+        return () -> { for (ListenerRegistration listener : listeners) listener.remove(); };
+    }
+
     @Override
     public boolean favorite() {
         return home.favorite(recipeId);
@@ -67,7 +89,7 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
                             photos.add(((Blob) photo).toBytes());
                     }
                 }
-                rows.add(new RecipeComment(doc.getId(), doc.getString("author"), doc.getString("parent"),
+                rows.add(new RecipeComment(doc.getId(), doc.getString("uid"), doc.getString("author"), doc.getString("parent"),
                         doc.getString("text"),
                         doc.getDate("created", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE),
                         photos, uid.equals(doc.getString("uid"))));

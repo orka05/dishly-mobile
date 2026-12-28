@@ -16,6 +16,10 @@ import com.dishly.domain.repository.Subscription;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 public final class RecipeViewModel extends AndroidViewModel {
     enum SaveState {
@@ -23,7 +27,27 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     private final RecipeRepository repository;
-    private Subscription subscription;
+    private Subscription subscription, visibilityListener;
+    final MutableLiveData<RecipeRepository.Visibility> visibility = new MutableLiveData<>();
+    private final Map<String, Subscription> portraits = new HashMap<>();
+    final Map<String, byte[]> avatars = new HashMap<>();
+    final MutableLiveData<String> avatarChanged = new MutableLiveData<>();
+
+    private void observeAuthors(List<RecipeComment> rows) {
+        Set<String> authors = new HashSet<>();
+        if (rows != null) for (RecipeComment row : rows) authors.add(row.uid);
+        for (String uid : new HashSet<>(portraits.keySet())) {
+            if (!authors.contains(uid)) portraits.remove(uid).remove();
+        }
+        avatars.keySet().retainAll(authors);
+        for (String uid : authors) {
+            if (portraits.containsKey(uid)) continue;
+            portraits.put(uid, AppDependencies.reports().avatar(uid, (bytes, error) -> {
+                avatars.put(uid, bytes);
+                avatarChanged.setValue(uid);
+            }));
+        }
+    }
     final MutableLiveData<RatingSummary> ratings = new MutableLiveData<>();
     final MutableLiveData<List<RecipeComment>> comments = new MutableLiveData<>();
     final MutableLiveData<SaveState> saveState = new MutableLiveData<>(SaveState.IDLE);
@@ -52,18 +76,35 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     void start() {
-        if (subscription != null)
-            return;
-        subscription = repository.observe((summary, failure) -> {
-                    if (summary != null) ratings.setValue(summary);
-                },
-                (rows, failure) -> comments.setValue(rows));
+        if (visibilityListener != null) return;
+        visibilityListener = repository.visibility((value, failure) -> {
+            visibility.setValue(value);
+            if (value == null || value == RecipeRepository.Visibility.REMOVED) stopDiscussion();
+            else startDiscussion();
+        });
+    }
+
+    private void startDiscussion() {
+        if (subscription != null) return;
+        subscription = repository.observe((summary, failure) -> { if (summary != null) ratings.setValue(summary); },
+                (rows, failure) -> {
+                    observeAuthors(rows);
+                    comments.setValue(rows);
+                });
     }
 
     void stop() {
+        if (visibilityListener != null) visibilityListener.remove();
+        visibilityListener = null;
+        stopDiscussion();
+    }
+
+    private void stopDiscussion() {
         if (subscription != null)
             subscription.remove();
         subscription = null;
+        for (Subscription portrait : portraits.values()) portrait.remove();
+        portraits.clear();
     }
 
     @Override

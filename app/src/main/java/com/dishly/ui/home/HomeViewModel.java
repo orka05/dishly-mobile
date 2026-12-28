@@ -9,6 +9,7 @@ import com.dishly.AppDependencies;
 import com.dishly.domain.model.HomeRecipe;
 import com.dishly.domain.model.RatingSummary;
 import com.dishly.domain.repository.HomeRepository;
+import com.dishly.domain.repository.RecipeRepository.Visibility;
 import com.dishly.domain.repository.Subscription;
 import com.dishly.domain.service.HomeFeed;
 import com.dishly.domain.service.HomeFeed.Section;
@@ -28,6 +29,11 @@ public final class HomeViewModel extends AndroidViewModel {
     private final Map<String, Double> monthly = new HashMap<>();
     private final HomeRepository repository;
     private final List<HomeRecipe> recipes;
+    private final Map<String, Visibility> visibility = new HashMap<>();
+
+    boolean showCover(HomeRecipe recipe) {
+        return visibility.get(recipe.id) == Visibility.VISIBLE;
+    }
     final Map<String, String> ingredients = new HashMap<>();
     Set<String> pantry;
     Set<String> planned;
@@ -49,6 +55,12 @@ public final class HomeViewModel extends AndroidViewModel {
         planned = new HashSet<>(repository.history(Section.PLAN).keySet());
         refresh();
         for (HomeRecipe recipe : recipes) {
+            listeners.add(AppDependencies.recipe(getApplication(), recipe.id).visibility((value, error) -> {
+                visibility.put(recipe.id, value);
+                if (error != null) failed.add("visibility-" + recipe.id);
+                else failed.remove("visibility-" + recipe.id);
+                refresh();
+            }));
             listeners.add(repository.ratings(recipe.id, (result, error) -> {
                 if (error != null) {
                     failed.add(recipe.id);
@@ -70,7 +82,10 @@ public final class HomeViewModel extends AndroidViewModel {
         stop();
     }
 
-    boolean hasErrors() { return !failed.isEmpty(); }
+    boolean hasErrors() {
+        for (String key : failed) if (visibility.get(key) != Visibility.REMOVED) return true;
+        return false;
+    }
 
     void select(Section next) {
         section = next;
@@ -96,7 +111,12 @@ public final class HomeViewModel extends AndroidViewModel {
     private void refresh() {
         for (HomeRecipe recipe : recipes)
             monthly.put(recipe.id, ratings.get(recipe.id).monthlyAverage());
-        rows.setValue(HomeFeed.select(section, recipes, monthly, pantry, repository.history(section),
+        List<HomeRecipe> visible = new ArrayList<>();
+        for (HomeRecipe recipe : recipes) {
+            Visibility state = visibility.get(recipe.id);
+            if (state != null && state != Visibility.REMOVED) visible.add(recipe);
+        }
+        rows.setValue(HomeFeed.select(section, visible, monthly, pantry, repository.history(section),
                 System.currentTimeMillis()));
     }
 }

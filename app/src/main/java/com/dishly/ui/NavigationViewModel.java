@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel;
 import com.dishly.domain.service.HomeFeed.Section;
 
 public final class NavigationViewModel extends ViewModel {
-    public enum Destination { HOME, RECIPE, ACCOUNT, CATALOG }
+    public enum Destination { HOME, RECIPE, ACCOUNT, CATALOG, REPORTS, MODERATION }
 
     private final MutableLiveData<Destination> current = new MutableLiveData<>(Destination.HOME);
     private Destination beforeAccount = Destination.HOME;
@@ -34,8 +34,18 @@ public final class NavigationViewModel extends ViewModel {
         if (current.getValue() == Destination.ACCOUNT) current.setValue(Destination.CATALOG);
     }
 
+    public void openReports() {
+        if (current.getValue() == Destination.ACCOUNT) current.setValue(Destination.REPORTS);
+    }
+
+    public void openModeration() {
+        if (current.getValue() == Destination.ACCOUNT) current.setValue(Destination.MODERATION);
+    }
+
     public void back() {
-        if (current.getValue() == Destination.CATALOG) current.setValue(Destination.ACCOUNT);
+        Destination from = current.getValue();
+        if (from == Destination.CATALOG || from == Destination.REPORTS || from == Destination.MODERATION)
+            current.setValue(Destination.ACCOUNT);
         else if (current.getValue() == Destination.ACCOUNT) current.setValue(beforeAccount);
         else current.setValue(Destination.HOME);
     }

@@ -16,6 +16,9 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.dishly.ui.profile.ProfileFragment;
+import com.dishly.ui.report.MyReportsFragment;
+import com.dishly.ui.report.ManageReportsFragment;
+import com.dishly.ui.report.MyReportsViewModel;
 import com.dishly.ui.home.HomeFragment;
 import com.dishly.ui.auth.AuthViewModel;
 import com.dishly.ui.auth.AuthViewModel.Screen;
@@ -48,6 +51,15 @@ public class MainActivity extends AppCompatActivity {
 
         AuthViewModel model = new ViewModelProvider(this).get(AuthViewModel.class);
         NavigationViewModel navigation = new ViewModelProvider(this).get(NavigationViewModel.class);
+        MyReportsViewModel reports = new ViewModelProvider(this).get(MyReportsViewModel.class);
+        model.screen().observe(this, screen -> reports.setSignedIn(screen == Screen.SIGNED_IN));
+        reports.notifications.observe(this, message -> {
+            if (message != null) {
+                com.google.android.material.snackbar.Snackbar.make(container, message,
+                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+                reports.notifications.setValue(null);
+            }
+        });
         OnBackPressedCallback back = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -98,6 +110,10 @@ public class MainActivity extends AppCompatActivity {
             case SIGNED_IN:
                 if (route == Destination.ACCOUNT)
                     return ProfileFragment.class;
+                if (route == Destination.MODERATION)
+                    return ManageReportsFragment.class;
+                if (route == Destination.REPORTS)
+                    return MyReportsFragment.class;
                 if (route == Destination.CATALOG)
                     return CatalogFragment.class;
                 return route == Destination.RECIPE ? RecipeFragment.class : HomeFragment.class;
