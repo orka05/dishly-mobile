@@ -13,5 +13,6 @@ Preduslov za novi Firebase projekat: omogućiti prijavu putem **Email/Password**
 
 - **Android:** Java, XML, Material Design 3, Gradle Kotlin DSL
 - **Firebase:** Authentication, Cloud Firestore, Security Rules
-- **Arhitektura:** MVVM, Repository, ViewModel i LiveData
+- **Arhitektura:** jedna aktivnost, fragmenti, MVVM i LiveData
+- **Slojevi:** `ui` (prikaz), `domain` (modeli, pravila i interfejsi repozitorijuma), `data` (implementacije i Firebase)
 - **Lokalizacija:** srpski i engleski
