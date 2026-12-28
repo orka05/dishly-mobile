@@ -16,6 +16,7 @@
         android:textSize="16sp" />
 
     <TextView
+        android:id="@+id/reports_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
@@ -23,6 +24,24 @@
         android:text="@string/my_reports"
         android:textColor="@color/splash_text"
         android:textSize="32sp" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/report_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@android:color/transparent"
+        android:visibility="gone"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        app:tabIndicatorColor="@color/profile_accent"
+        app:tabSelectedTextColor="@color/profile_accent"
+        app:tabTextColor="@color/splash_secondary_text" />
+
+    <ViewStub
+        android:id="@+id/review_stub"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout="@layout/report_review" />
 
     <TextView
         android:id="@+id/report_notice"

@@ -41,6 +41,10 @@ public final class ProfileFragment extends Fragment {
                 navigation.openCatalog();
                 return true;
             });
+            menu.getMenu().add(R.string.manage_reports).setOnMenuItemClickListener(item -> {
+                navigation.openModeration();
+                return true;
+            });
             menu.show();
         });
         View edit = view.findViewById(R.id.profile_edit);

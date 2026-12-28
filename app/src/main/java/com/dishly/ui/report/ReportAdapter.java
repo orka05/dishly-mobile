@@ -57,8 +57,8 @@ final class ReportAdapter extends BaseAdapter {
         badge.setColor((color & 0xffffff) | 0x19000000);
         status.setBackground(badge);
         View button = view.findViewById(R.id.report_withdraw);
-        button.setVisibility(row.canWithdraw() ? View.VISIBLE : View.GONE);
-        button.setOnClickListener(v -> withdraw.accept(row.id));
+        button.setVisibility(withdraw != null && row.canWithdraw() ? View.VISIBLE : View.GONE);
+        if (withdraw != null) button.setOnClickListener(v -> withdraw.accept(row.id));
         return view;
     }
 }

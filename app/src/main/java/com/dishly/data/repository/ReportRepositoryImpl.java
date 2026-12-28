@@ -48,16 +48,20 @@ public final class ReportRepositoryImpl implements ReportRepository {
                     }
                     List<Report> rows = new ArrayList<>();
                     for (DocumentSnapshot doc : snapshot) {
-                        rows.add(new Report(doc.getId(), doc.getString("contentPreview"),
-                                Report.Type.valueOf(doc.getString("targetType")),
-                                Report.Reason.valueOf(doc.getString("reason")),
-                                Report.Status.valueOf(doc.getString("status")),
-                                doc.getDate("createdAt"), doc.getString("rejectionReason")));
+                        rows.add(map(doc));
                     }
                     rows.sort(Comparator.comparing((Report row) -> row.created,
                             Comparator.nullsLast(Comparator.reverseOrder())));
                     callback.complete(rows, null);
                 })::remove;
+    }
+
+    static Report map(DocumentSnapshot doc) {
+        return new Report(doc.getId(), doc.getString("contentPreview"),
+                Report.Type.valueOf(doc.getString("targetType")),
+                Report.Reason.valueOf(doc.getString("reason")),
+                Report.Status.valueOf(doc.getString("status")),
+                doc.getDate("createdAt"), doc.getString("rejectionReason"));
     }
 
     @Override public void submit(Report.Target target, Report.Reason reason, String details,
@@ -88,6 +92,7 @@ public final class ReportRepositoryImpl implements ReportRepository {
             String previous = tx.get(latest).getString("id");
             if (previous != null && "NEW".equals(tx.get(db.collection("reports")
                     .document(previous)).getString("status"))) return false;
+            data.put("reporterName", tx.get(db.collection("profiles").document(uid)).getString("username"));
             tx.set(report, data);
             tx.set(latest, Collections.singletonMap("id", report.getId()));
             return true;

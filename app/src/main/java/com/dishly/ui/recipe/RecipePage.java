@@ -6,12 +6,18 @@ import android.view.*;
 import android.widget.*;
 import com.dishly.R;
 
-final class RecipePage {
+public final class RecipePage {
     static final int INK = 0xff1b1918, ORANGE = 0xffb84d00, MUTED = 0xff665d56;
     final ScrollView scroll;
     final LinearLayout body;
+    final FrameLayout cover;
+    final TextView unavailable;
     final TextView average, reportCover, reportRecipe;
     private final Context context;
+
+    public static View preview(Context context) {
+        return new RecipePage(context, null, null).scroll;
+    }
 
     RecipePage(Context context, Runnable account, RecipeViewModel model) {
         this.context = context;
@@ -26,12 +32,15 @@ final class RecipePage {
         icon(header, R.drawable.catalog_logo, 94, 33);
         space(header);
 
-        body = column(page);
-        body.setPadding(dp(17), 0, dp(17), dp(48));
-        LinearLayout back = row(body);
+        LinearLayout content = column(page);
+        content.setPadding(dp(17), 0, dp(17), dp(48));
+        LinearLayout back = row(content);
         icon(back, R.drawable.recipe_back, 18, 18);
-        action(back, "Account", account);
-        FrameLayout cover = new FrameLayout(context);
+        if (account != null) action(back, "Account", account);
+        unavailable = text(content, "", 18, MUTED, true);
+        body = column(content);
+        body.setVisibility(View.GONE);
+        cover = new FrameLayout(context);
         body.addView(cover, -1, -2);
         ImageView hero = icon(cover, R.drawable.recipe_chicken, -1, 220);
         hero.setScaleType(ImageView.ScaleType.FIT_XY);
@@ -44,7 +53,7 @@ final class RecipePage {
                 .setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         reportRecipe = more(title, R.string.report_recipe);
         LinearLayout stats = row(body);
-        icon(stats, R.drawable.recipe_star, 17, 17);
+        ImageView star = icon(stats, R.drawable.recipe_star, 17, 17);
         average = text(stats, "...", 14, MUTED, false);
         space(stats);
         icon(stats, R.drawable.recipe_clock, 17, 17);
@@ -54,6 +63,18 @@ final class RecipePage {
         text(stats, "2 servings", 14, MUTED, false);
         text(body, "Golden chicken and tender orzo in a bright lemon sauce, finished with spinach and Parmesan.", 16,
                 MUTED, false);
+        if (model == null) {
+            header.setVisibility(View.GONE);
+            back.setVisibility(View.GONE);
+            unavailable.setVisibility(View.GONE);
+            reportRecipe.setVisibility(View.GONE);
+            cover.setVisibility(View.GONE);
+            average.setVisibility(View.GONE);
+            star.setVisibility(View.GONE);
+            body.setVisibility(View.VISIBLE);
+            instructions();
+            return;
+        }
         LinearLayout controls = row(body);
         controls.setPadding(dp(12), dp(8), dp(12), dp(14));
         LinearLayout start = row(controls);
@@ -76,6 +97,11 @@ final class RecipePage {
             model.setFavorite(v.isSelected());
             v.setBackground(box(v.isSelected() ? 0xffffd6bc : 0xfffffdfa));
         });
+        LinearLayout ingredients = instructions();
+        start.setOnClickListener(v -> scroll.smoothScrollTo(0, ingredients.getTop() + body.getTop() + content.getTop()));
+    }
+
+    private LinearLayout instructions() {
         LinearLayout ingredients = card(body);
         LinearLayout heading = row(ingredients);
         text(heading, "Ingredients", 24, INK, true);
@@ -92,7 +118,6 @@ final class RecipePage {
             ingredient.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
             text(line, amounts[i], 15, INK, true);
         }
-        start.setOnClickListener(v -> scroll.smoothScrollTo(0, ingredients.getTop() + body.getTop()));
         text(body, "Instructions", 25, INK, true);
         step("1", "Sear the chicken",
                 "Season the chicken, then sear in olive oil until golden. Transfer it to a plate.");
@@ -100,6 +125,7 @@ final class RecipePage {
                 "Add garlic and orzo to the pan. Stir in the stock and lemon zest, then simmer until the orzo is tender.");
         step("3", "Finish and serve",
                 "Return the chicken to the pan to finish cooking. Stir in the spinach, Parmesan and lemon juice before serving.");
+        return ingredients;
     }
 
     private TextView more(ViewGroup parent, int description) {

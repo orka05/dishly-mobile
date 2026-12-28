@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.dishly.ui.profile.ProfileFragment;
 import com.dishly.ui.report.MyReportsFragment;
+import com.dishly.ui.report.ManageReportsFragment;
 import com.dishly.ui.report.MyReportsViewModel;
 import com.dishly.ui.auth.AuthViewModel;
 import com.dishly.ui.auth.AuthViewModel.Screen;
@@ -105,6 +106,8 @@ public class MainActivity extends AppCompatActivity {
             case SIGNED_IN:
                 if (route == Destination.ACCOUNT)
                     return ProfileFragment.class;
+                if (route == Destination.MODERATION)
+                    return ManageReportsFragment.class;
                 if (route == Destination.REPORTS)
                     return MyReportsFragment.class;
                 if (route == Destination.CATALOG)

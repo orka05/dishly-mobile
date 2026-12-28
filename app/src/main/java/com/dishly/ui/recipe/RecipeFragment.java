@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.dishly.R;
 import com.bumptech.glide.Glide;
 import com.dishly.domain.model.Report.Target;
+import com.dishly.domain.repository.RecipeRepository.Visibility;
 import com.dishly.domain.model.Report.Type;
 import com.dishly.ui.report.ReportBottomSheet;
 import com.dishly.ui.NavigationViewModel;
@@ -148,6 +149,13 @@ public final class RecipeFragment extends Fragment {
 
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
+        draft.visibility.observe(getViewLifecycleOwner(), visibility -> {
+            boolean available = visibility != null && visibility != Visibility.REMOVED;
+            page.body.setVisibility(available ? View.VISIBLE : View.GONE);
+            page.cover.setVisibility(visibility == Visibility.VISIBLE ? View.VISIBLE : View.GONE);
+            page.unavailable.setVisibility(available ? View.GONE : View.VISIBLE);
+            page.unavailable.setText(visibility == null ? R.string.recipe_unavailable : R.string.recipe_removed);
+        });
         draft.avatarChanged.observe(getViewLifecycleOwner(), uid -> {
             for (Map.Entry<ImageView, RecipeComment> entry : portraits.entrySet())
                 if (uid.equals(entry.getValue().uid)) bindAvatar(entry.getKey(), entry.getValue());

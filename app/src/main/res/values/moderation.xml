@@ -1,0 +1,29 @@
+<resources>
+    <string name="manage_reports">Manage reports</string>
+    <string name="mod_title">Reports</string>
+    <string name="mod_back">‹  Reports</string>
+    <string name="mod_active">Active (%1$d)</string>
+    <string name="mod_processed">Processed</string>
+    <string name="mod_empty">No reports in this tab.</string>
+    <string name="mod_reporter">Reported by %1$s</string>
+    <string name="mod_resolved">Processed on %1$s</string>
+    <string name="mod_reason">Reason</string>
+    <string name="mod_reject">Reject report</string>
+    <string name="mod_accept">Accept report</string>
+    <string name="mod_remove">Remove the reported content</string>
+    <string name="mod_remove_comment">Delete the comment and its attached photos</string>
+    <string name="mod_remove_recipe">Hide the recipe and its discussion for everyone</string>
+    <string name="mod_removed">Content removed</string>
+    <string name="mod_keep">Accept without removal</string>
+    <string name="mod_accept_remove">Accept and remove</string>
+    <string name="mod_changed">The content was changed or removed. You can still decide on the report.</string>
+    <string name="mod_reject_hint">Reason for rejection *</string>
+    <string name="mod_reject_info">The person who filed this report will see your explanation.</string>
+    <string name="mod_rejected">Reason for rejection</string>
+    <string name="mod_reject_send">Reject and notify</string>
+    <string name="mod_saved">Decision saved</string>
+    <string name="mod_open">Open recipe</string>
+    <string name="mod_preview_error">Could not load content. Tap to retry.</string>
+    <string name="mod_unavailable">The reported content is no longer available in its original form.</string>
+    <string name="recipe_removed">This recipe has been removed.</string>
+</resources>
