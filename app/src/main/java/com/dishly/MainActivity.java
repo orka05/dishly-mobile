@@ -15,7 +15,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.dishly.ui.auth.AccountFragment;
+import com.dishly.ui.profile.ProfileFragment;
 import com.dishly.ui.auth.AuthViewModel;
 import com.dishly.ui.auth.AuthViewModel.Screen;
 import com.dishly.ui.auth.CompleteProfileFragment;
@@ -93,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
                 return EmailVerificationFragment.class;
             case SIGNED_IN:
                 if (route == Destination.ACCOUNT)
-                    return AccountFragment.class;
+                    return ProfileFragment.class;
                 if (route == Destination.CATALOG)
                     return CatalogFragment.class;
                 return RecipeFragment.class;

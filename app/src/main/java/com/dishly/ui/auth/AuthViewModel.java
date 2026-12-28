@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel;
 import com.dishly.R;
 import com.dishly.domain.validation.AuthValidator;
 import com.dishly.AppDependencies;
-import com.dishly.ui.common.AdminAccess;
 import com.dishly.domain.repository.AuthRepository;
 import com.dishly.domain.repository.Callback;
 import com.dishly.domain.repository.Callback.Failure;
@@ -21,7 +20,6 @@ public final class AuthViewModel extends ViewModel {
     }
 
     private final AuthRepository repository = AppDependencies.auth();
-    final AdminAccess access = new AdminAccess(repository);
     private final AuthService service = new AuthService(repository);
     private final MutableLiveData<Screen> state = new MutableLiveData<>();
     private boolean busy;
@@ -77,8 +75,10 @@ public final class AuthViewModel extends ViewModel {
     }
 
     public void open(boolean register) {
-        if (!busy)
+        if (!busy) {
+            if (register && !validEmail(draftEmail.trim())) draftEmail = "";
             show(register ? Screen.REGISTER : Screen.LOGIN, 0);
+        }
     }
 
     public void back() {
@@ -98,6 +98,10 @@ public final class AuthViewModel extends ViewModel {
 
     public static boolean validEmail(String email) {
         return email.length() <= 254 && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+    }
+
+    static boolean validLogin(String identifier) {
+        return validEmail(identifier) || AuthValidator.validName(identifier);
     }
 
     public void submit(String name, String email, String password, boolean serbian) {
@@ -129,7 +133,7 @@ public final class AuthViewModel extends ViewModel {
                     repository.reserve(name, reservation);
                 break;
             case LOGIN:
-                if (!validEmail(email) || password.isEmpty())
+                if (!validLogin(email) || password.isEmpty())
                     return;
                 start(screen);
                 repository.login(email, password, (ignored, error) -> {

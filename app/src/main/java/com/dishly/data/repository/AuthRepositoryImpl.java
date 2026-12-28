@@ -13,6 +13,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 
 import java.util.Collections;
 
@@ -52,7 +53,31 @@ public final class AuthRepositoryImpl implements AuthRepository {
         });
     }
 
-    @Override public void login(String email, String password, Callback<Void> callback) {
+    private DocumentReference loginEmail(String name) {
+        return db.collection("loginEmails").document(AuthValidator.key(name));
+    }
+
+    @Override public void login(String identifier, String password, Callback<Void> callback) {
+        if (identifier.contains("@")) {
+            signIn(identifier, password, callback);
+            return;
+        }
+        if (!AuthValidator.validName(identifier)) {
+            callback.complete(null, Callback.Failure.CREDENTIALS);
+            return;
+        }
+        deliver(loginEmail(identifier).get(Source.SERVER), (document, failure) -> {
+            if (failure != null) {
+                callback.complete(null, failure);
+                return;
+            }
+            String email = document.getString("email");
+            if (email == null || email.isEmpty()) callback.complete(null, Callback.Failure.CREDENTIALS);
+            else signIn(email, password, callback);
+        });
+    }
+
+    private void signIn(String email, String password, Callback<Void> callback) {
         deliver(auth.signInWithEmailAndPassword(email, password),
                 (result, failure) -> callback.complete(null, failure));
     }
@@ -69,7 +94,24 @@ public final class AuthRepositoryImpl implements AuthRepository {
     @Override public void username(Callback<String> callback) {
         FirebaseUser user = auth.getCurrentUser();
         if (user == null) callback.complete(null, Callback.Failure.INVALID_USER);
-        else deliver(profile(user).get().onSuccessTask(doc -> Tasks.forResult(doc.getString("username"))), callback);
+        else deliver(profile(user).get(), (document, failure) -> {
+            String name = failure == null ? document.getString("username") : null;
+            if (name != null && user.isEmailVerified() && user.getUid().equals(auth.getUid())) {
+                syncLoginEmail(user, name);
+            }
+            callback.complete(name, failure);
+        });
+    }
+
+    private void syncLoginEmail(FirebaseUser user, String name) {
+        String email = user.getEmail();
+        if (email == null || !AuthValidator.validName(name)) return;
+        DocumentReference entry = loginEmail(name);
+        entry.get(Source.SERVER).addOnSuccessListener(document -> {
+            if (user.getUid().equals(auth.getUid()) && !email.equals(document.getString("email"))) {
+                entry.set(Collections.singletonMap("email", email));
+            }
+        });
     }
 
     @Override public void reserve(String name, Callback<Boolean> callback) {

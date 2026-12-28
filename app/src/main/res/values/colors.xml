@@ -7,4 +7,10 @@
     <color name="splash_text">#191919</color>
     <color name="auth_error">#B3261E</color>
     <color name="splash_secondary_text">#626262</color>
+    <color name="profile_background">#FBF7F2</color>
+    <color name="profile_surface">#FFFDFA</color>
+    <color name="profile_border">#E6DDD4</color>
+    <color name="profile_accent">#B94A00</color>
+    <color name="profile_tint">#FFEBD0</color>
+    <color name="profile_dash">#F0B878</color>
 </resources>

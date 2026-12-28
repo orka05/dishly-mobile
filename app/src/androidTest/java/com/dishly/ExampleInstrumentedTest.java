@@ -89,6 +89,14 @@ public class ExampleInstrumentedTest {
             onView(withId(R.id.auth_back)).perform(click());
             onView(withId(R.id.login_button)).perform(click());
             onView(withId(R.id.auth_title)).check(matches(withText(R.string.login_title)));
+            onView(withId(R.id.email_label)).check(matches(withText(R.string.auth_identifier)));
+            onView(withId(R.id.account_password)).perform(replaceText("valid123"));
+            onView(withId(R.id.account_email)).perform(replaceText("ab"));
+            onView(withId(R.id.auth_submit)).check(matches(not(isEnabled())));
+            onView(withId(R.id.account_email)).perform(replaceText("Test_1"));
+            onView(withId(R.id.auth_submit)).check(matches(isEnabled()));
+            onView(withId(R.id.account_email)).perform(replaceText("test@example.com"));
+            onView(withId(R.id.auth_submit)).check(matches(isEnabled()));
                 scenario.onActivity(activity -> assertEquals(LoginFragment.class, activity.getSupportFragmentManager()
                     .findFragmentById(R.id.screen_container).getClass()));
                 androidx.test.espresso.Espresso.pressBack();
@@ -103,7 +111,12 @@ public class ExampleInstrumentedTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> PasswordDialog.open(activity.getSupportFragmentManager(), null));
             onView(withId(R.id.password_prompt)).inRoot(isDialog()).check(matches(withText(R.string.password_current)));
-            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
+            onView(withId(R.id.current_password)).inRoot(isDialog()).perform(replaceText("current123"));
+            onView(withId(R.id.new_password)).inRoot(isDialog()).perform(replaceText("newpass123"));
+            onView(withId(R.id.confirm_password)).inRoot(isDialog()).perform(replaceText("newpass124"));
+            onView(withId(R.id.dialog_submit)).inRoot(isDialog()).perform(click());
+            onView(withText(R.string.password_mismatch)).inRoot(isDialog()).check(matches(isDisplayed()));
+            onView(withId(R.id.dialog_cancel)).inRoot(isDialog()).perform(click());
             scenario.onActivity(
                     activity -> PasswordDialog.open(activity.getSupportFragmentManager(), "test@example.com"));
             onView(withId(R.id.password_input)).inRoot(isDialog()).check(matches(withText("test@example.com")));

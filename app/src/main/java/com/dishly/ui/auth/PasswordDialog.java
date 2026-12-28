@@ -2,8 +2,6 @@ package com.dishly.ui.auth;
 
 import android.app.Dialog;
 import android.os.Bundle;
-import android.text.InputType;
-import android.text.method.PasswordTransformationMethod;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -27,10 +25,13 @@ public final class PasswordDialog extends DialogFragment {
     public static void open(FragmentManager manager, String resetEmail) {
         if (manager.isStateSaved() || manager.findFragmentByTag(TAG) != null)
             return;
+        if (resetEmail == null) {
+            new ChangePasswordDialog().showNow(manager, TAG);
+            return;
+        }
         PasswordDialog dialog = new PasswordDialog();
         Bundle arguments = new Bundle();
-        if (resetEmail != null)
-            arguments.putString(EMAIL, resetEmail);
+        arguments.putString(EMAIL, resetEmail);
         dialog.setArguments(arguments);
         dialog.showNow(manager, TAG);
     }
@@ -39,20 +40,13 @@ public final class PasswordDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         PasswordViewModel model = new ViewModelProvider(this).get(PasswordViewModel.class);
-        boolean reset = requireArguments().containsKey(EMAIL);
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext());
         View content = View.inflate(builder.getContext(), R.layout.dialog_password, null);
         TextView prompt = content.findViewById(R.id.password_prompt);
         TextInputLayout field = content.findViewById(R.id.password_field);
         EditText input = content.findViewById(R.id.password_input);
-        if (reset) {
-            field.setEndIconMode(TextInputLayout.END_ICON_NONE);
-            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-            input.setTransformationMethod(null);
-            input.setSaveEnabled(true);
-            input.setText(requireArguments().getString(EMAIL));
-        }
-        AlertDialog dialog = builder.setTitle(reset ? R.string.reset_password : R.string.change_password)
+        input.setText(requireArguments().getString(EMAIL));
+        AlertDialog dialog = builder.setTitle(R.string.reset_password)
                 .setView(content).setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.auth_continue, null).create();
         dialog.setOnShowListener(ignored -> {
@@ -66,8 +60,8 @@ public final class PasswordDialog extends DialogFragment {
                     action.performClick();
                 return true;
             });
-            model.start(reset).observe(this, step -> {
-                boolean done = step == Step.CHANGED || step == Step.SENT;
+            model.step().observe(this, step -> {
+                boolean done = step == Step.SENT;
                 setCancelable(!model.busy);
                 content.findViewById(R.id.password_busy).setVisibility(model.busy ? View.VISIBLE : View.GONE);
                 field.setEnabled(!model.busy);
@@ -76,23 +70,17 @@ public final class PasswordDialog extends DialogFragment {
                 cancel.setEnabled(!model.busy);
                 cancel.setVisibility(done ? View.GONE : View.VISIBLE);
                 if (done) {
-                    prompt.setText(reset ? R.string.reset_result : R.string.password_changed);
+                    prompt.setText(R.string.reset_result);
                     action.setText(R.string.action_close);
                     action.setOnClickListener(view -> dismiss());
                     return;
                 }
-                prompt.setText(reset ? R.string.auth_email
-                        : step == Step.NEW ? R.string.password_new : R.string.password_current);
-                action.setText(reset ? R.string.reset_send
-                        : step == Step.NEW ? R.string.change_password : R.string.auth_continue);
+                prompt.setText(R.string.auth_email);
+                action.setText(R.string.reset_send);
                 field.setError(model.error == 0 ? null : getString(model.error));
                 action.setOnClickListener(view -> {
                     String value = input.getText().toString();
-                    if (!reset && (step == Step.CURRENT || com.dishly.domain.validation.AuthValidator.validPassword(value))) {
-                        input.getText().clear();
-                        input.setTransformationMethod(PasswordTransformationMethod.getInstance());
-                    }
-                    model.submit(value,
+                    model.reset(value,
                             "sr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()));
                 });
             });

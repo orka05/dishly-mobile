@@ -1,4 +1,4 @@
-package com.dishly.ui.recipe;
+package com.dishly.ui.common;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -8,12 +8,12 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 
-final class CommentPhoto {
-    private CommentPhoto() {
+public final class PhotoCompressor {
+    private PhotoCompressor() {
     }
 
     // Bound decode memory before compressing to fit three images in one document.
-    static byte[] compress(ContentResolver resolver, Uri uri) throws IOException {
+    public static byte[] compress(ContentResolver resolver, Uri uri) throws IOException {
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
         try (InputStream stream = resolver.openInputStream(uri)) {

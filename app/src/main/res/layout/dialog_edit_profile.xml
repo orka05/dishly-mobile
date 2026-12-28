@@ -1,0 +1,39 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/profile_dialog_surface">
+    <LinearLayout style="@style/ProfileDialogBody">
+        <include layout="@layout/profile_dialog_header" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical">
+            <FrameLayout android:layout_width="64dp" android:layout_height="64dp" android:background="@drawable/profile_chip">
+                <TextView android:id="@+id/profile_initial" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center" android:fontFamily="@font/nunito_extra_bold" android:textSize="26sp"
+                    android:textColor="@color/profile_accent" android:importantForAccessibility="no" />
+                <ImageView android:id="@+id/profile_photo" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/change_photo" style="@style/ProfileAction"
+                android:layout_marginStart="14dp" android:text="@string/profile_change_photo" app:icon="@drawable/profile_camera"
+                android:textColor="@color/profile_accent" app:iconTint="@color/profile_accent" app:backgroundTint="@color/profile_tint" />
+        </LinearLayout>
+        <TextView style="@style/ProfileDialogLabel" android:labelFor="@+id/edit_username" android:text="@string/auth_name" />
+        <TextView android:id="@id/edit_username" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="@font/dm_sans" android:textSize="15sp" android:textColor="@color/splash_secondary_text" />
+        <TextView style="@style/ProfileDialogLabel" android:labelFor="@+id/edit_location" android:text="@string/profile_location" />
+        <com.google.android.material.textfield.TextInputLayout style="@style/AuthBox">
+            <com.google.android.material.textfield.TextInputEditText android:id="@id/edit_location" style="@style/ProfileDialogInput"
+                android:inputType="textCapWords" android:drawableEnd="@drawable/profile_pin" android:drawablePadding="8dp" android:maxLength="100" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView style="@style/ProfileDialogLabel" android:labelFor="@+id/edit_bio" android:text="@string/profile_bio" />
+        <com.google.android.material.textfield.TextInputLayout style="@style/AuthBox">
+            <com.google.android.material.textfield.TextInputEditText android:id="@id/edit_bio" style="@style/ProfileDialogInput"
+                android:inputType="textMultiLine|textCapSentences" android:gravity="top|start" android:singleLine="false"
+                android:minHeight="80dp" android:maxLines="5" android:maxLength="500" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/change_password" style="@style/ProfileAction"
+            android:layout_width="match_parent" android:layout_marginTop="18dp" android:minHeight="56dp"
+            android:gravity="start|center_vertical" android:text="@string/change_password" android:textColor="@color/splash_text"
+            app:backgroundTint="@color/profile_background" app:icon="@drawable/profile_lock" app:iconTint="@color/profile_accent"
+            app:strokeWidth="1dp" app:strokeColor="@color/profile_border" />
+        <include layout="@layout/profile_dialog_actions" />
+    </LinearLayout>
+</ScrollView>

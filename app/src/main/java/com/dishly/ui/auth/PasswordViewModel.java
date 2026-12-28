@@ -8,95 +8,72 @@ import com.dishly.R;
 import com.dishly.domain.validation.AuthValidator;
 import com.dishly.AppDependencies;
 import com.dishly.domain.repository.AuthRepository;
-import com.dishly.domain.repository.Callback;
 import com.dishly.domain.repository.Callback.Failure;
 
 public final class PasswordViewModel extends ViewModel {
     enum Step {
-        EMAIL, CURRENT, NEW, SENT, CHANGED
+        INPUT, SENT, CHANGED
     }
 
     private final AuthRepository repository = AppDependencies.auth();
-    private final MutableLiveData<Step> step = new MutableLiveData<>();
-    private String verifiedUser;
+    private final MutableLiveData<Step> step = new MutableLiveData<>(Step.INPUT);
     boolean busy;
     int error;
 
-    LiveData<Step> start(boolean reset) {
-        if (step.getValue() == null)
-            step.setValue(reset ? Step.EMAIL : Step.CURRENT);
+    LiveData<Step> step() {
         return step;
     }
 
-    void submit(String input, boolean serbian) {
-        if (busy)
-            return;
-        Step current = step.getValue();
-        String user = repository.userId();
-        switch (current) {
-            case EMAIL:
-                if (!AuthViewModel.validEmail(input.trim())) {
-                    finish(current, R.string.auth_invalid_email);
-                    return;
-                }
-                break;
-            case CURRENT:
-                if (input.isEmpty() || user == null || repository.email() == null) {
-                    finish(current, R.string.password_wrong);
-                    return;
-                }
-                break;
-            case NEW:
-                if (verifiedUser == null || !verifiedUser.equals(user)) {
-                    finish(Step.CURRENT, R.string.password_expired);
-                    return;
-                }
-                if (!AuthValidator.validPassword(input)) {
-                    finish(current, R.string.auth_invalid_password);
-                    return;
-                }
-                break;
-            default:
-                return;
-        }
+    private void start() {
         busy = true;
         error = 0;
-        step.setValue(current);
-        Callback<Void> result = (ignored, failure) -> {
-            if (current == Step.EMAIL && (failure == null || failure == Failure.INVALID_USER)) {
-                finish(Step.SENT, 0);
-            } else if (failure != null) {
-                if (failure == Failure.EXPIRED) {
-                    verifiedUser = null;
-                    finish(Step.CURRENT, R.string.password_expired);
-                } else if (failure == Failure.NETWORK)
-                    finish(current, R.string.auth_network);
-                else if (failure == Failure.LIMIT)
-                    finish(current, R.string.auth_limit);
-                else if (failure == Failure.WEAK_PASSWORD)
-                    finish(current, R.string.auth_invalid_password);
-                else if (current == Step.CURRENT && failure == Failure.CREDENTIALS) {
-                    finish(current, R.string.password_wrong);
-                } else
-                    finish(current, R.string.auth_failed);
-            } else if (current == Step.CURRENT) {
-                verifiedUser = user;
-                finish(Step.NEW, 0);
-            } else {
-                verifiedUser = null;
-                finish(Step.CHANGED, 0);
-            }
-        };
-        switch (current) {
-            case EMAIL:
-                repository.resetPassword(input.trim(), serbian, result);
-                break;
-            case CURRENT:
-                repository.verifyPassword(input, result);
-                break;
-            case NEW:
-                repository.changePassword(verifiedUser, input, result);
-                break;
+        step.setValue(Step.INPUT);
+    }
+
+    void reset(String email, boolean serbian) {
+        if (busy) return;
+        if (!AuthViewModel.validEmail(email.trim())) {
+            finish(Step.INPUT, R.string.auth_invalid_email);
+            return;
+        }
+        start();
+        repository.resetPassword(email.trim(), serbian, (ignored, failure) -> {
+            if (failure == null || failure == Failure.INVALID_USER) finish(Step.SENT, 0);
+            else fail(failure);
+        });
+    }
+
+    void change(String current, String next, String confirm) {
+        if (busy) return;
+        String uid = repository.userId();
+        if (current.isEmpty()) finish(Step.INPUT, R.string.password_enter_current);
+        else if (!AuthValidator.validPassword(next)) finish(Step.INPUT, R.string.auth_invalid_password);
+        else if (!next.equals(confirm)) finish(Step.INPUT, R.string.password_mismatch);
+        else if (next.equals(current)) finish(Step.INPUT, R.string.password_same);
+        else if (uid == null) finish(Step.INPUT, R.string.password_expired);
+        else {
+            start();
+            repository.verifyPassword(current, (ignored, failure) -> {
+                if (failure != null) {
+                    fail(failure);
+                    return;
+                }
+                repository.changePassword(uid, next, (result, problem) -> {
+                    if (problem == null) finish(Step.CHANGED, 0);
+                    else fail(problem);
+                });
+            });
+        }
+    }
+
+    private void fail(Failure failure) {
+        switch (failure) {
+            case NETWORK: finish(Step.INPUT, R.string.auth_network); break;
+            case LIMIT: finish(Step.INPUT, R.string.auth_limit); break;
+            case WEAK_PASSWORD: finish(Step.INPUT, R.string.auth_invalid_password); break;
+            case CREDENTIALS: finish(Step.INPUT, R.string.password_wrong); break;
+            case EXPIRED: finish(Step.INPUT, R.string.password_expired); break;
+            default: finish(Step.INPUT, R.string.auth_failed);
         }
     }
 
