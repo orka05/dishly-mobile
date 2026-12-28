@@ -72,7 +72,7 @@ public final class RecipeFragment extends Fragment {
         auth = new ViewModelProvider(requireActivity()).get(AuthViewModel.class);
         draft = new ViewModelProvider(this).get(RecipeViewModel.class);
         NavigationViewModel navigation = new ViewModelProvider(requireActivity()).get(NavigationViewModel.class);
-        page = new RecipePage(requireContext(), navigation::openAccount, draft);
+        page = new RecipePage(requireContext(), navigation::back, navigation::openAccount, draft);
         LinearLayout rating = page.card(page.body);
         LinearLayout title = page.row(rating);
         page.text(title, "Your rating", 18, INK, true);
@@ -147,7 +147,8 @@ public final class RecipeFragment extends Fragment {
                 return;
             }
             showRating(summary.personalRating());
-            page.average.setText(summary.display(Locale.getDefault()));
+            page.average.setText(summary.average() == 0 ? getString(R.string.home_no_ratings)
+                    : summary.display(Locale.getDefault()));
         });
         draft.comments.observe(getViewLifecycleOwner(), rows -> {
             if (rows == null) {

@@ -1,0 +1,4 @@
+<resources>
+    <string-array name="home_no_votes" translatable="false" />
+    <item type="array" name="home_imported_ratings">@array/home_no_votes</item>
+</resources>

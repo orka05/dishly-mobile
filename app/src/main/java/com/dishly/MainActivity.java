@@ -16,6 +16,7 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.dishly.ui.profile.ProfileFragment;
+import com.dishly.ui.home.HomeFragment;
 import com.dishly.ui.auth.AuthViewModel;
 import com.dishly.ui.auth.AuthViewModel.Screen;
 import com.dishly.ui.auth.CompleteProfileFragment;
@@ -62,19 +63,22 @@ public class MainActivity extends AppCompatActivity {
             if (state == Screen.SIGNED_IN)
                 return navigation.destination();
             navigation.reset();
-            return new MutableLiveData<>(Destination.RECIPE);
+            return new MutableLiveData<>(Destination.HOME);
         }).observe(this, route -> {
             Screen screen = model.screen().getValue();
             back.setEnabled(model.busy() || screen == Screen.LOGIN || screen == Screen.REGISTER
-                    || (screen == Screen.SIGNED_IN && route != Destination.RECIPE));
+                    || (screen == Screen.SIGNED_IN && route != Destination.HOME));
             Fragment current = manager.findFragmentById(R.id.screen_container);
             Class<? extends Fragment> target = destination(screen, route);
             if (model.busy() || !target.isInstance(current)) {
                 WindowCompat.getInsetsController(getWindow(), container).hide(WindowInsetsCompat.Type.ime());
             }
             if (!target.isInstance(current)) {
+                Bundle args = new Bundle();
+                if (target == RecipeFragment.class)
+                    args.putString("recipeId", navigation.recipeId);
                 manager.beginTransaction().setReorderingAllowed(true)
-                        .replace(R.id.screen_container, target, null).commit();
+                        .replace(R.id.screen_container, target, args).commit();
             }
         });
     }
@@ -96,7 +100,7 @@ public class MainActivity extends AppCompatActivity {
                     return ProfileFragment.class;
                 if (route == Destination.CATALOG)
                     return CatalogFragment.class;
-                return RecipeFragment.class;
+                return route == Destination.RECIPE ? RecipeFragment.class : HomeFragment.class;
             case RETRY:
                 return RetryFragment.class;
             default:

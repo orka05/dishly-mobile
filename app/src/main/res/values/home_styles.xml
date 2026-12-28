@@ -1,0 +1,37 @@
+<resources>
+    <color name="home_ink">#181614</color>
+    <color name="home_muted">#615A54</color>
+    <style name="HomeText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:fontFamily">@font/dm_sans_regular</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="HomeText.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/home_muted</item>
+    </style>
+    <style name="HomeText.Badge">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/dm_sans_bold</item>
+        <item name="fontFamily">@font/dm_sans_bold</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/home_badge</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/profile_accent</item>
+        <item name="android:minHeight">29dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+    </style>
+    <style name="HomeTab" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/dm_sans_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="HomeTab.Active">
+        <item name="android:fontFamily">@font/dm_sans_bold</item>
+        <item name="fontFamily">@font/dm_sans_bold</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>
