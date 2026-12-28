@@ -5,6 +5,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import com.dishly.R;
+import com.bumptech.glide.Glide;
+import com.dishly.domain.model.HomeRecipe;
+
+import java.util.Map;
 
 final class RecipePage {
     static final int INK = 0xff1b1918, ORANGE = 0xffb84d00, MUTED = 0xff665d56;
@@ -13,7 +17,8 @@ final class RecipePage {
     final TextView average;
     private final Context context;
 
-    RecipePage(Context context, Runnable account, RecipeViewModel model) {
+    RecipePage(Context context, Runnable goBack, Runnable account, RecipeViewModel model) {
+        HomeRecipe recipe = model.recipe;
         this.context = context;
         scroll = new ScrollView(context);
         scroll.setBackgroundColor(0xfffbf7f2);
@@ -30,21 +35,30 @@ final class RecipePage {
         body.setPadding(dp(17), 0, dp(17), dp(48));
         LinearLayout back = row(body);
         icon(back, R.drawable.recipe_back, 18, 18);
-        action(back, "Account", account);
-        ImageView hero = icon(body, R.drawable.recipe_chicken, -1, 220);
-        hero.setScaleType(ImageView.ScaleType.FIT_XY);
-        text(body, "Lemon Chicken\n& Orzo", 34, INK, true);
+        action(back, context.getString(R.string.home_back), goBack);
+        back.setOnClickListener(v -> goBack.run());
+        space(back);
+        action(back, context.getString(R.string.home_account), account);
+        ImageView hero = icon(body, 0, -1, 220);
+        int cover = recipe.photo == R.drawable.home_chicken ? R.drawable.recipe_chicken : recipe.photo;
+        Glide.with(context).load(cover).centerCrop().into(hero);
+        text(body, recipe.name, 34, INK, true);
+        text(body, context.getString(R.string.home_chef, recipe.author), 14, MUTED, false);
         LinearLayout stats = row(body);
         icon(stats, R.drawable.recipe_star, 17, 17);
         average = text(stats, "...", 14, MUTED, false);
         space(stats);
         icon(stats, R.drawable.recipe_clock, 17, 17);
-        text(stats, "30 min", 14, MUTED, false);
+        text(stats, context.getString(R.string.home_minutes, recipe.minutes), 14, MUTED, false);
         space(stats);
         icon(stats, R.drawable.recipe_people, 17, 17);
-        text(stats, "2 servings", 14, MUTED, false);
-        text(body, "Golden chicken and tender orzo in a bright lemon sauce, finished with spinach and Parmesan.", 16,
-                MUTED, false);
+        String servings = context.getString(R.string.home_servings, recipe.servings);
+        text(stats, servings, 14, MUTED, false);
+        text(body, android.text.TextUtils.join(" · ", new String[]{recipe.meal, recipe.dish, recipe.diet}), 14, MUTED, false);
+        String allergens = recipe.allergens.isEmpty() ? context.getString(R.string.home_allergens_unknown)
+                : android.text.TextUtils.join(", ", recipe.allergens);
+        text(body, context.getString(R.string.home_allergens, allergens), 14, MUTED, false);
+        text(body, recipe.story, 16, MUTED, false);
         LinearLayout controls = row(body);
         controls.setPadding(dp(12), dp(8), dp(12), dp(14));
         LinearLayout start = row(controls);
@@ -55,11 +69,11 @@ final class RecipePage {
         start.addView(pot);
         icon(pot, R.drawable.recipe_cook, 18, 18);
         icon(pot, R.drawable.recipe_pot, 20, 20);
-        text(start, "Start preparing", 16, 0xffffffff, true);
+        text(start, context.getString(R.string.home_start), 16, 0xffffffff, true);
         ImageView heart = icon(controls, R.drawable.recipe_heart, 48, 48);
         heart.setBackground(box(0xfffffdfa));
         heart.setPadding(dp(12), dp(12), dp(12), dp(12));
-        heart.setContentDescription("Favorite");
+        heart.setContentDescription(context.getString(R.string.profile_favorites));
         heart.setSelected(model.favorite());
         heart.setBackground(box(heart.isSelected() ? 0xffffd6bc : 0xfffffdfa));
         heart.setOnClickListener(v -> {
@@ -69,28 +83,25 @@ final class RecipePage {
         });
         LinearLayout ingredients = card(body);
         LinearLayout heading = row(ingredients);
-        text(heading, "Ingredients", 24, INK, true);
+        text(heading, context.getString(R.string.home_ingredients), 24, INK, true);
         space(heading);
-        text(heading, "2 servings", 13, ORANGE, true);
-        String[] names = { "Boneless chicken breast", "Orzo", "Chicken stock", "Lemon", "Garlic", "Olive oil",
-                "Parmesan", "Baby spinach" };
-        String[] amounts = { "300 g", "150 g", "350 ml", "1", "2 cloves", "1 tbsp", "30 g", "50 g" };
-        for (int i = 0; i < names.length; i++) {
+        text(heading, servings, 13, ORANGE, true);
+        for (Map.Entry<String, String> entry : recipe.ingredients.entrySet()) {
             LinearLayout line = row(ingredients);
             line.setMinimumHeight(dp(42));
             text(line, "\u2022", 20, ORANGE, true);
-            TextView ingredient = text(line, names[i], 15, INK, false);
+            TextView ingredient = text(line, entry.getValue(), 15, INK, false);
             ingredient.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-            text(line, amounts[i], 15, INK, true);
+            text(line, recipe.amounts.get(entry.getKey()), 15, INK, true);
         }
-        start.setOnClickListener(v -> scroll.smoothScrollTo(0, ingredients.getTop() + body.getTop()));
-        text(body, "Instructions", 25, INK, true);
-        step("1", "Sear the chicken",
-                "Season the chicken, then sear in olive oil until golden. Transfer it to a plate.");
-        step("2", "Simmer the orzo",
-                "Add garlic and orzo to the pan. Stir in the stock and lemon zest, then simmer until the orzo is tender.");
-        step("3", "Finish and serve",
-                "Return the chicken to the pan to finish cooking. Stir in the spinach, Parmesan and lemon juice before serving.");
+        start.setOnClickListener(v -> {
+            model.startPreparing();
+            scroll.smoothScrollTo(0, ingredients.getTop() + body.getTop());
+        });
+        text(body, context.getString(R.string.home_instructions), 25, INK, true);
+        int number = 1;
+        for (Map.Entry<String, String> entry : recipe.steps.entrySet())
+            step(String.valueOf(number++), entry.getKey(), entry.getValue());
     }
 
     private void step(String number, String title, String description) {

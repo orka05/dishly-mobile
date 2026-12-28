@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dishly web home catalog. Publication dates are relative to the 2026-12-28 import. -->
+<recipes>
+    <recipe id="lemon-chicken-orzo" name="Lemon Chicken &amp; Orzo"
+        photo="@drawable/home_chicken" publishedAt="1798070400000"
+        minutes="30" servings="2" author="user"
+        meal="@string/home_dinner" dish="@string/home_pasta" diet="@string/home_non_fasting"
+        story="Golden chicken and tender orzo in a bright lemon sauce, finished with spinach and Parmesan.">
+        <ingredient id="boneless-chicken-breast" name="Boneless chicken breast" amount="300 g" />
+        <ingredient id="orzo" name="Orzo" amount="150 g" />
+        <ingredient id="chicken-stock" name="Chicken stock" amount="350 ml" />
+        <ingredient id="lemon" name="Lemon" amount="1" />
+        <ingredient id="garlic" name="Garlic" amount="2 cloves" />
+        <ingredient id="olive-oil" name="Olive oil" amount="1 tbsp" />
+        <ingredient id="parmesan" name="Parmesan" amount="30 g" />
+        <ingredient id="baby-spinach" name="Baby spinach" amount="50 g" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <step title="Sear the chicken" body="Season and sear the chicken in olive oil until golden. Transfer it to a plate." />
+        <step title="Simmer the orzo" body="Add the garlic, orzo, stock and lemon zest. Simmer until the orzo is tender." />
+        <step title="Finish and serve" body="Return the chicken and cook it through. Stir in spinach, Parmesan and lemon juice." />
+    </recipe>
+    <recipe id="roasted-pumpkin-soup" name="Roasted Pumpkin Soup"
+        photo="@drawable/home_roasted_pumpkin_soup" publishedAt="1797465600000"
+        minutes="35" servings="4" author="user"
+        meal="@string/home_lunch" dish="@string/home_soup" diet="@string/home_vegetarian"
+        story="Roasted pumpkin blended into a creamy soup.">
+        <ingredient id="pumpkin" name="Pumpkin" amount="100 g" />
+        <ingredient id="garlic" name="Garlic" amount="1" />
+        <ingredient id="olive-oil" name="Olive oil" amount="100 ml" />
+        <ingredient id="cream" name="Cream" amount="100 ml" />
+        <allergen name="@string/home_milk" />
+        <step title="Roast and blend" body="Roast the pumpkin with garlic and olive oil, then blend with cream." />
+    </recipe>
+    <recipe id="mediterranean-grain-bowl" name="Mediterranean Grain Bowl"
+        photo="@drawable/home_mediterranean_grain_bowl" publishedAt="1797897600000"
+        minutes="25" servings="2" author="dishly_demo_author"
+        meal="@string/home_lunch" dish="@string/home_vegetable" diet="@string/home_vegan"
+        story="Quinoa with fresh vegetables, chickpeas and lemon dressing.">
+        <ingredient id="quinoa" name="Quinoa" amount="100 g" />
+        <ingredient id="chickpeas" name="Chickpeas" amount="100 g" />
+        <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="100 g" />
+        <ingredient id="cucumber" name="Cucumber" amount="1" />
+        <ingredient id="lemon" name="Lemon" amount="1" />
+        <ingredient id="olive-oil" name="Olive oil" amount="100 ml" />
+        <step title="Assemble the bowl" body="Cook the quinoa, then toss it with chickpeas, diced vegetables, lemon and olive oil." />
+    </recipe>
+    <recipe id="creamy-tomato-pasta" name="Creamy Tomato Pasta"
+        photo="@drawable/home_creamy_tomato_pasta" publishedAt="1798329600000"
+        minutes="20" servings="2" author="user"
+        meal="@string/home_dinner" dish="@string/home_pasta" diet="@string/home_non_fasting"
+        story="Pasta tossed with a tomato and cream sauce.">
+        <ingredient id="pasta" name="Pasta" amount="100 g" />
+        <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="100 g" />
+        <ingredient id="garlic" name="Garlic" amount="1" />
+        <ingredient id="cream" name="Cream" amount="100 ml" />
+        <ingredient id="parmesan" name="Parmesan" amount="100 g" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <step title="Toss the pasta" body="Cook pasta and toss it with sauteed tomatoes, garlic, cream and Parmesan." />
+    </recipe>
+    <recipe id="salmon-avocado-bowl" name="Salmon &amp; Avocado Bowl"
+        photo="@drawable/home_salmon_avocado_bowl" publishedAt="1797811200000"
+        minutes="25" servings="2" author="dishly_demo_author"
+        meal="@string/home_lunch" dish="@string/home_fish" diet="@string/home_pescatarian"
+        story="A bowl of quinoa, salmon and sliced avocado.">
+        <ingredient id="salmon" name="Salmon" amount="100 g" />
+        <ingredient id="avocado" name="Avocado" amount="1" />
+        <ingredient id="quinoa" name="Quinoa" amount="100 g" />
+        <ingredient id="lemon" name="Lemon" amount="1" />
+        <step title="Assemble the bowl" body="Cook the quinoa and salmon. Add avocado and finish with lemon." />
+    </recipe>
+    <recipe id="chipotle-shrimp-tacos" name="Chipotle Shrimp Tacos"
+        photo="@drawable/home_chipotle_shrimp_tacos" publishedAt="1798416000000"
+        minutes="25" servings="3" author="dishly_demo_author"
+        meal="@string/home_dinner" dish="@string/home_sandwich" diet="@string/home_pescatarian"
+        story="Warm tortillas filled with chipotle shrimp and avocado.">
+        <ingredient id="shrimp" name="Shrimp" amount="100 g" />
+        <ingredient id="tortillas" name="Tortillas" amount="1" />
+        <ingredient id="chipotle" name="Chipotle" amount="1 tsp" />
+        <ingredient id="avocado" name="Avocado" amount="1" />
+        <step title="Fill the tacos" body="Cook the shrimp with chipotle and serve in warm tortillas with avocado." />
+    </recipe>
+    <recipe id="spinach-ricotta-lasagna" name="Spinach &amp; Ricotta Lasagna"
+        photo="@drawable/home_spinach_ricotta_lasagna" publishedAt="1798243200000"
+        minutes="55" servings="4" author="dishly_demo_author"
+        meal="@string/home_dinner" dish="@string/home_pasta" diet="@string/home_vegetarian"
+        story="Baked layers of pasta with spinach and ricotta.">
+        <ingredient id="lasagna-sheets" name="Lasagna sheets" amount="100 g" />
+        <ingredient id="baby-spinach" name="Baby spinach" amount="100 g" />
+        <ingredient id="ricotta" name="Ricotta" amount="100 g" />
+        <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="100 g" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <step title="Layer and bake" body="Layer the pasta, ricotta, spinach and tomatoes, then bake until the pasta is tender." />
+    </recipe>
+    <recipe id="berry-yogurt-granola" name="Berry &amp; Yogurt Granola"
+        photo="@drawable/home_berry_yogurt_granola" publishedAt="1798156800000"
+        minutes="10" servings="1" author="user"
+        meal="@string/home_breakfast" dish="@string/home_vegetable" diet="@string/home_vegetarian"
+        story="Yogurt topped with berries, banana and crunchy granola.">
+        <ingredient id="yogurt" name="Yogurt" amount="100 g" />
+        <ingredient id="mixed-berries" name="Mixed berries" amount="100 g" />
+        <ingredient id="banana" name="Banana" amount="1" />
+        <ingredient id="granola" name="Granola" amount="100 g" />
+        <allergen name="@string/home_milk" />
+        <step title="Add the toppings" body="Top the yogurt with sliced banana, berries and granola." />
+    </recipe>
+</recipes>

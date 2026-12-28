@@ -4,15 +4,30 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-public final class NavigationViewModel extends ViewModel {
-    public enum Destination { RECIPE, ACCOUNT, CATALOG }
+import com.dishly.domain.service.HomeFeed.Section;
 
-    private final MutableLiveData<Destination> current = new MutableLiveData<>(Destination.RECIPE);
+public final class NavigationViewModel extends ViewModel {
+    public enum Destination { HOME, RECIPE, ACCOUNT, CATALOG }
+
+    private final MutableLiveData<Destination> current = new MutableLiveData<>(Destination.HOME);
+    private Destination beforeAccount = Destination.HOME;
+    public Section homeSection = Section.POPULAR;
+    public int homeScroll;
+    public String recipeId;
 
     public LiveData<Destination> destination() { return current; }
 
+    public void openRecipe(String id) {
+        if (current.getValue() != Destination.HOME) return;
+        recipeId = id;
+        current.setValue(Destination.RECIPE);
+    }
+
     public void openAccount() {
-        if (current.getValue() == Destination.RECIPE) current.setValue(Destination.ACCOUNT);
+        if (current.getValue() == Destination.HOME || current.getValue() == Destination.RECIPE) {
+            beforeAccount = current.getValue();
+            current.setValue(Destination.ACCOUNT);
+        }
     }
 
     public void openCatalog() {
@@ -21,10 +36,15 @@ public final class NavigationViewModel extends ViewModel {
 
     public void back() {
         if (current.getValue() == Destination.CATALOG) current.setValue(Destination.ACCOUNT);
-        else reset();
+        else if (current.getValue() == Destination.ACCOUNT) current.setValue(beforeAccount);
+        else current.setValue(Destination.HOME);
     }
 
     public void reset() {
-        if (current.getValue() != Destination.RECIPE) current.setValue(Destination.RECIPE);
+        recipeId = null;
+        homeSection = Section.POPULAR;
+        homeScroll = 0;
+        beforeAccount = Destination.HOME;
+        if (current.getValue() != Destination.HOME) current.setValue(Destination.HOME);
     }
 }

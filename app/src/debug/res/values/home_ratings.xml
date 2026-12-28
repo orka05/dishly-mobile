@@ -1,0 +1,12 @@
+<resources>
+    <!-- Web demo votes stay on the device and are not posted to Firestore. -->
+    <string-array name="home_imported_ratings" translatable="false">
+        <item>lemon-chicken-orzo,5,5,5</item>
+        <item>roasted-pumpkin-soup,5,5,4</item>
+        <item>mediterranean-grain-bowl,5,4,5</item>
+        <item>creamy-tomato-pasta,4,5,4</item>
+        <item>salmon-avocado-bowl,4,4,5</item>
+        <item>chipotle-shrimp-tacos,5,4,4</item>
+        <item>spinach-ricotta-lasagna,4,4,4</item>
+    </string-array>
+</resources>
