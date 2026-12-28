@@ -1,10 +1,10 @@
 package com.dishly;
 
 import com.google.firebase.FirebaseApp;
-import com.dishly.auth.ui.PasswordDialog;
-import com.dishly.auth.ui.LoginFragment;
-import com.dishly.auth.ui.RegisterFragment;
-import com.dishly.auth.ui.WelcomeFragment;
+import com.dishly.ui.auth.PasswordDialog;
+import com.dishly.ui.auth.LoginFragment;
+import com.dishly.ui.auth.RegisterFragment;
+import com.dishly.ui.auth.WelcomeFragment;
 
 import android.content.Context;
 import android.content.res.Configuration;

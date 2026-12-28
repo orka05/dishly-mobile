@@ -11,21 +11,27 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.dishly.auth.ui.AccountFragment;
-import com.dishly.auth.ui.AuthViewModel;
-import com.dishly.auth.ui.AuthViewModel.Screen;
-import com.dishly.auth.ui.CompleteProfileFragment;
-import com.dishly.auth.ui.EmailVerificationFragment;
-import com.dishly.auth.ui.LoginFragment;
-import com.dishly.auth.ui.RegisterFragment;
-import com.dishly.auth.ui.RetryFragment;
-import com.dishly.auth.ui.WelcomeFragment;
-import com.dishly.catalog.ui.CatalogFragment;
+import com.dishly.ui.auth.AccountFragment;
+import com.dishly.ui.auth.AuthViewModel;
+import com.dishly.ui.auth.AuthViewModel.Screen;
+import com.dishly.ui.auth.CompleteProfileFragment;
+import com.dishly.ui.auth.EmailVerificationFragment;
+import com.dishly.ui.auth.LoginFragment;
+import com.dishly.ui.auth.RegisterFragment;
+import com.dishly.ui.auth.RetryFragment;
+import com.dishly.ui.auth.WelcomeFragment;
+import com.dishly.ui.catalog.CatalogFragment;
+import com.dishly.ui.NavigationViewModel;
+import com.dishly.ui.NavigationViewModel.Destination;
+import com.dishly.ui.recipe.RecipeFragment;
 
 public class MainActivity extends AppCompatActivity {
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
@@ -40,15 +46,29 @@ public class MainActivity extends AppCompatActivity {
         });
 
         AuthViewModel model = new ViewModelProvider(this).get(AuthViewModel.class);
+        NavigationViewModel navigation = new ViewModelProvider(this).get(NavigationViewModel.class);
         OnBackPressedCallback back = new OnBackPressedCallback(false) {
-            @Override public void handleOnBackPressed() { model.back(); }
+            @Override
+            public void handleOnBackPressed() {
+                if (model.screen().getValue() == Screen.SIGNED_IN)
+                    navigation.back();
+                else
+                    model.back();
+            }
         };
         getOnBackPressedDispatcher().addCallback(this, back);
         FragmentManager manager = getSupportFragmentManager();
-        model.screen().observe(this, screen -> {
-            back.setEnabled(model.busy() || screen == Screen.LOGIN || screen == Screen.REGISTER || screen == Screen.ACCOUNT || screen == Screen.CATALOG);
+        Transformations.switchMap(model.screen(), state -> {
+            if (state == Screen.SIGNED_IN)
+                return navigation.destination();
+            navigation.reset();
+            return new MutableLiveData<>(Destination.RECIPE);
+        }).observe(this, route -> {
+            Screen screen = model.screen().getValue();
+            back.setEnabled(model.busy() || screen == Screen.LOGIN || screen == Screen.REGISTER
+                    || (screen == Screen.SIGNED_IN && route != Destination.RECIPE));
             Fragment current = manager.findFragmentById(R.id.screen_container);
-            Class<? extends Fragment> target = destination(screen);
+            Class<? extends Fragment> target = destination(screen, route);
             if (model.busy() || !target.isInstance(current)) {
                 WindowCompat.getInsetsController(getWindow(), container).hide(WindowInsetsCompat.Type.ime());
             }
@@ -59,18 +79,28 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private static Class<? extends Fragment> destination(Screen screen) {
+    private static Class<? extends Fragment> destination(Screen screen, Destination route) {
         switch (screen) {
-            case WELCOME: return WelcomeFragment.class;
-            case LOGIN: return LoginFragment.class;
-            case REGISTER: return RegisterFragment.class;
-            case COMPLETE: return CompleteProfileFragment.class;
-            case VERIFY: return EmailVerificationFragment.class;
-            case RECIPE: return com.dishly.recipe.RecipeFragment.class;
-            case ACCOUNT: return AccountFragment.class;
-            case CATALOG: return CatalogFragment.class;
-            case RETRY: return RetryFragment.class;
-            default: throw new IllegalArgumentException(screen.name());
+            case WELCOME:
+                return WelcomeFragment.class;
+            case LOGIN:
+                return LoginFragment.class;
+            case REGISTER:
+                return RegisterFragment.class;
+            case COMPLETE:
+                return CompleteProfileFragment.class;
+            case VERIFY:
+                return EmailVerificationFragment.class;
+            case SIGNED_IN:
+                if (route == Destination.ACCOUNT)
+                    return AccountFragment.class;
+                if (route == Destination.CATALOG)
+                    return CatalogFragment.class;
+                return RecipeFragment.class;
+            case RETRY:
+                return RetryFragment.class;
+            default:
+                throw new IllegalArgumentException(screen.name());
         }
     }
 }
