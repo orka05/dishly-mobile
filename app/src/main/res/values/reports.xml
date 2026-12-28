@@ -1,4 +1,5 @@
 <resources>
+    <item type="id" name="photo_preview" />
     <string name="my_reports">My reports</string>
     <string name="reports_back">‹  Profile</string>
     <string name="report_recipe">Report recipe</string>

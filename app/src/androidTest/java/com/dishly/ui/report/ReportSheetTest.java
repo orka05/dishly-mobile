@@ -1,6 +1,8 @@
 package com.dishly.ui.report;
 
 import android.widget.Spinner;
+import com.google.android.material.button.MaterialButton;
+import static org.junit.Assert.assertEquals;
 import androidx.test.core.app.ActivityScenario;
 import androidx.lifecycle.ViewModelProvider;
 import java.util.Collections;
@@ -41,6 +43,15 @@ public class ReportSheetTest {
         }
     }
 
+    private static void checkButtonColor(int color) {
+        onView(withId(R.id.report_submit)).inRoot(isDialog()).check((view, error) -> {
+            if (error != null) throw error;
+            MaterialButton button = (MaterialButton) view;
+            assertEquals(button.getContext().getColor(color),
+                    button.getBackgroundTintList().getColorForState(button.getDrawableState(), 0));
+        });
+    }
+
     @Test public void otherRequiresDetailsAndRetainsSelection() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> ReportBottomSheet.open(activity.getSupportFragmentManager(),
@@ -52,8 +63,10 @@ public class ReportSheetTest {
                 spinner.setSelection(spinner.getCount() - 1);
             });
             onView(withId(R.id.report_submit)).inRoot(isDialog()).check(matches(not(isEnabled())));
+            checkButtonColor(R.color.profile_border);
             onView(withId(R.id.report_details)).inRoot(isDialog()).perform(replaceText("Details"));
             onView(withId(R.id.report_submit)).inRoot(isDialog()).check(matches(isEnabled()));
+            checkButtonColor(R.color.dishly_primary);
             scenario.recreate();
             onView(withId(R.id.report_details)).inRoot(isDialog()).check(matches(withText("Details")));
             onView(withId(R.id.report_submit)).inRoot(isDialog()).check(matches(isEnabled()));

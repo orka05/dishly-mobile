@@ -247,15 +247,8 @@ public final class RecipeFragment extends Fragment {
     }
 
     private void preview(byte[] bytes, Target target) {
-        ImageView full = new ImageView(requireContext());
-        full.setAdjustViewBounds(true);
-        Glide.with(this).load(bytes).fitCenter().into(full);
-        AlertDialog.Builder dialog = new AlertDialog.Builder(requireContext()).setView(full)
-                .setPositiveButton(R.string.report_close, null);
-        if (target != null) dialog.setNegativeButton(target.type == Type.PROFILE_PHOTO
-                ? R.string.report_avatar : R.string.report_photo,
-                (d, which) -> ReportBottomSheet.open(getChildFragmentManager(), target));
-        dialog.show();
+        PhotoPreview.show(requireActivity(), bytes, target,
+                () -> ReportBottomSheet.open(getChildFragmentManager(), target));
     }
 
     private void render() {
