@@ -7,6 +7,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import com.bumptech.glide.Glide;
 import com.dishly.R;
+import com.dishly.ui.recipe.RecipePage;
 import com.dishly.domain.model.Report;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -24,6 +25,7 @@ public final class ReportBottomSheet extends BottomSheetDialogFragment {
         args.putString("type", target.type.name());
         args.putString("owner", target.owner);
         args.putString("comment", target.comment);
+        args.putString("recipeId", target.recipeId);
         args.putString("preview", target.preview);
         args.putByteArray("photo", target.photo);
         ReportBottomSheet sheet = new ReportBottomSheet();
@@ -39,7 +41,7 @@ public final class ReportBottomSheet extends BottomSheetDialogFragment {
 
     @Override public void onViewCreated(View view, Bundle state) {
         Bundle args = requireArguments();
-        Report.Target target = new Report.Target(Report.Type.valueOf(args.getString("type")),
+        Report.Target target = new Report.Target(args.getString("recipeId"), Report.Type.valueOf(args.getString("type")),
                 args.getString("owner"), args.getString("comment"), args.getString("preview"),
                 args.getByteArray("photo"));
         ReportViewModel model = new ViewModelProvider(this).get(ReportViewModel.class);
@@ -52,7 +54,7 @@ public final class ReportBottomSheet extends BottomSheetDialogFragment {
         ImageView image = view.findViewById(R.id.report_image);
         if (target.photo != null) Glide.with(this).load(target.photo).centerCrop().into(image);
         else if (target.type == Report.Type.COMMENT) image.setVisibility(View.GONE);
-        else image.setImageResource(R.drawable.recipe_chicken);
+        else Glide.with(this).load(RecipePage.coverPhoto(RecipePage.find(requireContext(), target.recipeId))).centerCrop().into(image);
 
         Spinner reasons = view.findViewById(R.id.report_reasons);
         Report.Reason[] choices = target.type.reasons();

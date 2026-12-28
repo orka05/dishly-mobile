@@ -1,7 +1,6 @@
 package com.dishly.data.repository;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import com.dishly.data.remote.firebase.FirebaseResult;
 import com.dishly.domain.model.RatingSummary;
@@ -19,7 +18,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,21 +27,23 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
     private final CollectionReference ratings;
     private final CollectionReference comments;
     private final String uid;
-    private final SharedPreferences preferences;
+    private final String recipeId;
+    private final HomeRepositoryImpl home;
 
-    public RecipeRepositoryImpl(Context context) {
-        DocumentReference recipe = FirebaseFirestore.getInstance().document("recipes/lemon-chicken-orzo");
+    public RecipeRepositoryImpl(Context context, String recipeId) {
+        this.recipeId = recipeId;
+        home = new HomeRepositoryImpl(context);
+        DocumentReference recipe = FirebaseFirestore.getInstance().collection("recipes").document(recipeId);
         ratings = recipe.collection("ratings");
         comments = recipe.collection("comments");
         uid = Objects.requireNonNull(FirebaseAuth.getInstance().getUid());
-        preferences = context.getSharedPreferences("recipe", Context.MODE_PRIVATE);
     }
 
     @Override public Subscription visibility(Callback<Visibility> callback) {
         CollectionReference markers = FirebaseFirestore.getInstance().collection("moderation");
         Boolean[] hidden = new Boolean[2];
         ListenerRegistration[] listeners = new ListenerRegistration[2];
-        String[] keys = {"recipe-lemon-chicken-orzo", "cover-lemon-chicken-orzo-v1"};
+        String[] keys = {"recipe-" + recipeId, "cover-" + recipeId + "-v1"};
         for (int i = 0; i < keys.length; i++) {
             int index = i;
             listeners[i] = markers.document(keys[i]).addSnapshotListener((snapshot, error) -> {
@@ -63,29 +63,17 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
 
     @Override
     public boolean favorite() {
-        return preferences.getBoolean("favorite-" + uid, false);
+        return home.favorite(recipeId);
     }
 
     @Override
     public void setFavorite(boolean selected) {
-        preferences.edit().putBoolean("favorite-" + uid, selected).apply();
+        home.favorite(recipeId, selected);
     }
 
     @Override
     public Subscription observe(Callback<RatingSummary> scores, Callback<List<RecipeComment>> discussion) {
-        ListenerRegistration ratingListener = ratings.addSnapshotListener((snapshot, error) -> {
-            if (snapshot == null) {
-                scores.complete(null, FirebaseResult.failure(error));
-                return;
-            }
-            RatingSummary summary = new RatingSummary();
-            for (DocumentSnapshot doc : snapshot) {
-                Long stars = doc.getLong("stars");
-                if (stars != null)
-                    summary.add(stars.intValue(), doc.getId().equals(uid));
-            }
-            scores.complete(summary, null);
-        });
+        Subscription ratingListener = home.ratings(recipeId, scores);
         ListenerRegistration commentListener = comments.orderBy("created").addSnapshotListener((snapshot, error) -> {
             if (snapshot == null) {
                 discussion.complete(null, FirebaseResult.failure(error));
@@ -116,7 +104,10 @@ public final class RecipeRepositoryImpl implements RecipeRepository {
 
     @Override
     public void rate(int stars, Callback<Void> callback) {
-        FirebaseResult.deliver(ratings.document(uid).set(Collections.singletonMap("stars", stars)), callback);
+        Map<String, Object> data = new HashMap<>();
+        data.put("stars", stars);
+        data.put("ratedAt", FieldValue.serverTimestamp());
+        FirebaseResult.deliver(ratings.document(uid).set(data), callback);
     }
 
     @Override

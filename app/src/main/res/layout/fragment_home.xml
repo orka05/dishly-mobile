@@ -1,0 +1,147 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/profile_background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="58dp"
+        android:paddingStart="17dp"
+        android:paddingEnd="8dp"
+        android:gravity="center_vertical"
+        android:background="@color/profile_surface">
+        <ImageView
+            android:layout_width="91dp"
+            android:layout_height="32dp"
+            android:src="@drawable/catalog_logo"
+            android:contentDescription="@string/app_name" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/home_history"
+            style="@style/CatalogLink"
+            android:textColor="@color/profile_accent"
+            android:text="@string/home_history" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/profile_border" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/home_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="18dp"
+            android:paddingStart="17dp"
+            android:paddingEnd="17dp"
+            android:paddingBottom="16dp">
+            <TextView
+                android:id="@+id/home_heading"
+                style="@style/HomeText"
+                android:layout_width="match_parent"
+                android:fontFamily="@font/nunito_extra_bold"
+                app:fontFamily="@font/nunito_extra_bold"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:textSize="36sp"
+                android:lineSpacingMultiplier="0.86"
+                android:text="@string/home_title" />
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/home_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@color/profile_background"
+                app:tabMode="scrollable"
+                app:tabGravity="start"
+                app:tabTextAppearance="@style/HomeTab"
+                app:tabSelectedTextAppearance="@style/HomeTab.Active"
+                app:tabMinWidth="0dp"
+                app:tabPaddingStart="8dp"
+                app:tabPaddingEnd="8dp"
+                app:tabTextColor="@color/home_ink"
+                app:tabSelectedTextColor="@color/profile_accent"
+                app:tabIndicatorFullWidth="true"
+                app:tabIndicatorHeight="2dp"
+                app:tabIndicatorColor="@color/profile_accent">
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/home_popular" />
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/home_newest" />
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/home_available" />
+            </com.google.android.material.tabs.TabLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="@color/profile_border" />
+            <TextView
+                android:id="@+id/home_hint"
+                style="@style/HomeText.Caption"
+                android:textSize="13sp"
+                android:layout_marginTop="10dp" />
+            <HorizontalScrollView
+                android:id="@+id/home_chips_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginTop="7dp"
+                android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/home_chips"
+                    android:orientation="horizontal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </HorizontalScrollView>
+            <LinearLayout
+                android:id="@+id/home_failure"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:visibility="gone">
+                <TextView style="@style/HomeText.Caption"
+                    android:layout_width="0dp" android:layout_weight="1"
+                    android:text="@string/home_error" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_retry"
+                    style="@style/CatalogLink"
+                    android:textColor="@color/profile_accent"
+                    android:text="@string/catalog_retry" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/home_empty"
+                style="@style/HomeText"
+                android:layout_marginTop="24dp"
+                android:visibility="gone" />
+            <GridLayout
+                android:id="@+id/home_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-6dp"
+                android:layout_marginEnd="-6dp"
+                android:layout_marginTop="7dp"
+                android:alignmentMode="alignBounds"
+                android:columnCount="2" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/profile_border" />
+    <LinearLayout
+        android:id="@+id/home_navigation"
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="71dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp"
+        android:background="@color/profile_surface" />
+</LinearLayout>

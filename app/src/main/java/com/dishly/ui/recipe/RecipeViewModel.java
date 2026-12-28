@@ -3,6 +3,10 @@ package com.dishly.ui.recipe;
 import android.app.Application;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
+import com.dishly.domain.model.HomeRecipe;
+import com.dishly.domain.repository.HomeRepository;
+import com.dishly.domain.service.HomeFeed.Section;
 
 import com.dishly.AppDependencies;
 import com.dishly.domain.model.RatingSummary;
@@ -53,9 +57,22 @@ public final class RecipeViewModel extends AndroidViewModel {
     final List<byte[]> photos = new ArrayList<>();
     boolean newest = true;
 
-    public RecipeViewModel(Application application) {
+    final HomeRecipe recipe;
+    private final HomeRepository home;
+
+    public RecipeViewModel(Application application, SavedStateHandle state) {
         super(application);
-        repository = AppDependencies.recipe(application);
+        String id = state.get("recipeId");
+        home = AppDependencies.home(application);
+        recipe = home.recipes().stream().filter(row -> row.id.equals(id))
+                .findFirst().orElseThrow(IllegalArgumentException::new);
+        repository = AppDependencies.recipe(application, recipe.id);
+        home.record(Section.VIEWED, recipe.id);
+        ratings.setValue(home.initialRatings(recipe.id));
+    }
+
+    void startPreparing() {
+        home.record(Section.PREPARED, recipe.id);
     }
 
     void start() {
@@ -69,7 +86,7 @@ public final class RecipeViewModel extends AndroidViewModel {
 
     private void startDiscussion() {
         if (subscription != null) return;
-        subscription = repository.observe((summary, failure) -> ratings.setValue(summary),
+        subscription = repository.observe((summary, failure) -> { if (summary != null) ratings.setValue(summary); },
                 (rows, failure) -> {
                     observeAuthors(rows);
                     comments.setValue(rows);

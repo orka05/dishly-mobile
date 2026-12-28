@@ -33,6 +33,6 @@ U meniju **Profil → ⋯ → Upravljanje prijavama** izabrati aktivnu prijavu. 
 
 Uklanjanjem komentara brišu se i njegovi prilozi. Za prijavu pojedinačne fotografije uklanja se samo odgovarajuća slika. Za profilnu sliku brišu se i original i javna kopija. Aplikacija proverava sadržaj ponovo pre uklanjanja.
 
-Recept i naslovna slika su ugrađeni u aplikaciju. Njihovo uklanjanje ih sakriva svim korisnicima ove verzije pomoću dokumenata `moderation/recipe-lemon-chicken-orzo` i `moderation/cover-lemon-chicken-orzo-v1`. Za proveru uklanjanja koristiti testni projekat jer je to trenutno jedini recept. Profil ostaje dostupan i kada je recept sakriven.
+Recept i naslovna slika su ugrađeni u aplikaciju. Njihovo uklanjanje ih sakriva svim korisnicima ove verzije pomoću dokumenata `moderation/recipe-{recipeId}` i `moderation/cover-{recipeId}-v1`. Za proveru uklanjanja koristiti testni projekat. Profil ostaje dostupan i kada je recept sakriven.
 
 Za proveru pravila pokrenuti lokalni Firestore emulator sa `firestore.rules`, ID projekta `demo-dishly` i portom `18435`, zatim pokrenuti `python tests/report_rules.py`. Test koristi samo lokalni emulator.

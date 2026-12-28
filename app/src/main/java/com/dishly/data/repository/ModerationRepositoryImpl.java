@@ -30,7 +30,7 @@ public final class ModerationRepositoryImpl implements ModerationRepository {
                     if (snapshot.getMetadata().isFromCache()) return;
                     List<ReportReview> rows = new ArrayList<>();
                     for (DocumentSnapshot doc : snapshot) {
-                        rows.add(new ReportReview(ReportRepositoryImpl.map(doc),
+                        rows.add(new ReportReview(doc.getString("recipeId"), ReportRepositoryImpl.map(doc),
                                 doc.contains("reporterName") ? doc.getString("reporterName") : doc.getString("reporterId"),
                                 doc.getString("description"),
                                 doc.getString("targetId"), doc.getString("targetOwnerId"),
@@ -48,7 +48,7 @@ public final class ModerationRepositoryImpl implements ModerationRepository {
             case PROFILE_PHOTO: return db.collection("avatars").document(r.owner);
             case COMMENT:
             case COMMENT_PHOTO:
-                return db.collection("recipes").document(Report.Target.RECIPE_ID)
+                return db.collection("recipes").document(r.recipeId)
                         .collection("comments").document(r.comment);
             default: return db.collection("moderation").document(r.key);
         }
@@ -101,7 +101,7 @@ public final class ModerationRepositoryImpl implements ModerationRepository {
                 Content checked = content(r, tx.get(ref));
                 if (!checked.available) return Result.CHANGED;
                 if (r.report.type == Report.Type.RECIPE_PHOTO
-                        && tx.get(db.collection("moderation").document("recipe-" + Report.Target.RECIPE_ID)).exists())
+                        && tx.get(db.collection("moderation").document("recipe-" + r.recipeId)).exists())
                     return Result.CHANGED;
                 switch (r.report.type) {
                     case COMMENT:

@@ -61,11 +61,11 @@ call("/avatars/" + author, token(user))
 commit(token(author), write("avatars/" + author, {"photo": photo, "bio": "private"}), denied=True)
 
 
-def submit(kind, key, preview, owner="", comment="", uid=user, denied=False, name=None):
+def submit(kind, key, preview, owner="", comment="", uid=user, denied=False, name=None, recipe_id="lemon-chicken-orzo"):
     rid = uuid.uuid4().hex
     commit(token(uid), write("reports/" + rid, {
         "reporterId": uid, "reporterName": name or uid, "targetType": kind, "targetId": key, "targetOwnerId": owner,
-        "commentId": comment, "recipeId": "lemon-chicken-orzo", "contentPreview": preview,
+        "commentId": comment, "recipeId": recipe_id, "contentPreview": preview,
         "reason": "SPAM", "description": "", "status": "NEW"}, "createdAt"),
         write("profiles/" + uid + "/reportKeys/" + key, {"id": rid}), denied=denied)
     return rid
@@ -142,6 +142,22 @@ commit(moderator, decision(report_id), denied=True)
 commit(moderator, decision(submit(*recipe)))
 
 path = "recipes/lemon-chicken-orzo/comments/" + suffix
+second = "creamy-tomato-pasta"
+second_path = "recipes/" + second + "/comments/" + suffix
+commit(token(author), write(second_path, {"uid": author, "author": author, "text": "text",
+       "parent": "", "photos": {"arrayValue": {"values": []}}}, "created"))
+rating = "recipes/" + second + "/ratings/" + user
+commit(token(user), write(rating, {"stars": {"integerValue": "5"}}), denied=True)
+commit(token(user), write(rating, {"stars": {"integerValue": "5"}}, "ratedAt"))
+submit(*comment, recipe_id=second, denied=True)
+second_key = "comment-" + second + ":" + suffix
+second_id = submit("COMMENT", second_key, "text", author, suffix, recipe_id=second)
+commit(moderator, *removal(second_id, second_key), delete(path), denied=True)
+commit(moderator, *removal(second_id, second_key), delete(second_path))
+call("/" + path, token(user))
+submit("RECIPE", "recipe-" + second, recipe[2], recipe_id=second, denied=True)
+submit("RECIPE", "recipe-" + second, "Creamy Tomato Pasta", recipe_id=second)
+
 commit(moderator, delete(path), denied=True)
 commit(moderator, decision(comment_id, True), denied=True)
 commit(moderator, *removal(comment_id, "comment-" + suffix), denied=True)

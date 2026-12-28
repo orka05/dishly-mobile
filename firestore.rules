@@ -14,9 +14,24 @@ service cloud.firestore {
     }
 
     function marker(keyId) { return /databases/$(database)/documents/moderation/$(keyId); }
-    function recipeVisible() { return !exists(marker('recipe-lemon-chicken-orzo')); }
-    function commentPath(id) {
-      return /databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(id);
+    function recipeNames() {
+      return {
+        'lemon-chicken-orzo': 'Lemon Chicken & Orzo',
+        'roasted-pumpkin-soup': 'Roasted Pumpkin Soup',
+        'mediterranean-grain-bowl': 'Mediterranean Grain Bowl',
+        'creamy-tomato-pasta': 'Creamy Tomato Pasta',
+        'salmon-avocado-bowl': 'Salmon & Avocado Bowl',
+        'chipotle-shrimp-tacos': 'Chipotle Shrimp Tacos',
+        'spinach-ricotta-lasagna': 'Spinach & Ricotta Lasagna',
+        'berry-yogurt-granola': 'Berry & Yogurt Granola'
+      };
+    }
+    function recipeVisible(id) { return !exists(marker('recipe-' + id)); }
+    function discussionKey(recipe, id) {
+      return recipe == 'lemon-chicken-orzo' ? id : recipe + ':' + id;
+    }
+    function commentPath(recipeId, id) {
+      return /databases/$(database)/documents/recipes/$(recipeId)/comments/$(id);
     }
     function avatarPath(uid) { return /databases/$(database)/documents/avatars/$(uid); }
     function samePhoto(keyId, prefix, photo) {
@@ -32,10 +47,10 @@ service cloud.firestore {
     function removedAttachment(d, before, after) {
       let removed = before.removeAll(after);
       return removed.size() > 0 && after == before.removeAll([removed[0]])
-        && samePhoto(d.targetId, 'attachment-' + d.commentId, removed[0]);
+        && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), removed[0]);
     }
     function removedComment(d) {
-      let path = commentPath(d.commentId);
+      let path = commentPath(d.recipeId, d.commentId);
       let c = get(path).data;
       return c.uid == d.targetOwnerId &&
         ((d.targetType == 'COMMENT' && d.contentPreview == c.text && !existsAfter(path))
@@ -51,26 +66,30 @@ service cloud.firestore {
     }
     function removalKey(d) {
       return d.targetType == 'PROFILE_PHOTO' ? 'avatar-' + d.targetOwnerId
-        : (d.commentId != '' ? 'comment-' + d.commentId : d.targetId);
+        : (d.commentId != '' ? 'comment-' + discussionKey(d.recipeId, d.commentId) : d.targetId);
     }
     match /moderation/{keyId} {
       function validRemoval(id) {
         let d = getAfter(reportPath(id)).data;
         return validId(id) && removalKey(d) == keyId && removing(keyId, d.targetType)
-          && ((d.targetType in ['RECIPE','RECIPE_PHOTO'] && resource == null && recipeVisible())
+          && ((d.targetType in ['RECIPE','RECIPE_PHOTO'] && resource == null && recipeVisible(d.recipeId))
             || (d.targetType == 'PROFILE_PHOTO' && removedAvatar(d))
             || (d.commentId != '' && removedComment(d)));
       }
-      allow get: if signedIn() && keyId in ['recipe-lemon-chicken-orzo','cover-lemon-chicken-orzo-v1'];
+      allow get: if signedIn() && keyId.matches('(recipe|cover)-[a-z0-9-]+');
       allow create, update: if admin() && request.resource.data.keys().hasOnly(['reportId'])
         && validRemoval(request.resource.data.reportId);
     }
 
-    match /recipes/lemon-chicken-orzo {
+    match /recipes/{recipeId} {
+      function canUseRecipe() {
+        return signedIn() && recipeId in recipeNames() && recipeVisible(recipeId);
+      }
       match /ratings/{uid} {
-        allow read: if signedIn() && recipeVisible();
-        allow create, update: if signedIn() && recipeVisible() && owner(uid)
-          && request.resource.data.keys().hasOnly(['stars'])
+        allow read: if canUseRecipe();
+        allow create, update: if canUseRecipe() && owner(uid)
+          && request.resource.data.keys().hasOnly(['stars','ratedAt'])
+          && request.resource.data.ratedAt == request.time
           && request.resource.data.stars is int && request.resource.data.stars in [1,2,3,4,5];
       }
       match /comments/{id} {
@@ -89,17 +108,17 @@ service cloud.firestore {
             && owner(d.uid) && d.author == get(profile(d.uid)).data.username
             && d.created == request.time && validBody(d)
             && (d.parent == '' || (validId(d.parent) && d.parent != id
-              && exists(/databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(d.parent))));
+              && exists(/databases/$(database)/documents/recipes/$(recipeId)/comments/$(d.parent))));
         }
-        allow read: if signedIn() && (recipeVisible() || admin());
-        allow create: if signedIn() && recipeVisible() && validComment(request.resource.data);
-        allow update: if signedIn() && recipeVisible() && owner(resource.data.uid)
+        allow read: if canUseRecipe() || (admin() && recipeId in recipeNames());
+        allow create: if canUseRecipe() && validComment(request.resource.data);
+        allow update: if canUseRecipe() && owner(resource.data.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','photos'])
           && validBody(request.resource.data);
-        allow update: if admin() && removing('comment-' + id, 'COMMENT_PHOTO')
+        allow update: if admin() && removing('comment-' + discussionKey(recipeId, id), 'COMMENT_PHOTO')
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photos']);
-        allow delete: if (signedIn() && owner(resource.data.uid))
-          || (admin() && removing('comment-' + id, 'COMMENT'));
+        allow delete: if (canUseRecipe() && owner(resource.data.uid))
+          || (admin() && removing('comment-' + discussionKey(recipeId, id), 'COMMENT'));
       }
     }
 
@@ -131,20 +150,20 @@ service cloud.firestore {
 
     match /reports/{id} {
       function validDiscussion(d) {
-        let c = get(/databases/$(database)/documents/recipes/lemon-chicken-orzo/comments/$(d.commentId)).data;
+        let c = get(commentPath(d.recipeId, d.commentId)).data;
         return c.uid == d.targetOwnerId && (
-          (d.targetType == 'COMMENT' && d.targetId == 'comment-' + d.commentId
+          (d.targetType == 'COMMENT' && d.targetId == 'comment-' + discussionKey(d.recipeId, d.commentId)
             && d.contentPreview == c.text)
           || (d.targetType == 'COMMENT_PHOTO' && d.contentPreview == c.author
-            && ((c.photos.size() > 0 && samePhoto(d.targetId, 'attachment-' + d.commentId, c.photos[0]))
-              || (c.photos.size() > 1 && samePhoto(d.targetId, 'attachment-' + d.commentId, c.photos[1]))
-              || (c.photos.size() > 2 && samePhoto(d.targetId, 'attachment-' + d.commentId, c.photos[2])))));
+            && ((c.photos.size() > 0 && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), c.photos[0]))
+              || (c.photos.size() > 1 && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), c.photos[1]))
+              || (c.photos.size() > 2 && samePhoto(d.targetId, 'attachment-' + discussionKey(d.recipeId, d.commentId), c.photos[2])))));
       }
       function validTarget(d) {
-        return d.recipeId == 'lemon-chicken-orzo' && d.targetOwnerId != request.auth.uid
-          && ((d.commentId == '' && d.targetOwnerId == '' && d.contentPreview == 'Lemon Chicken & Orzo'
-            && ((d.targetType == 'RECIPE' && d.targetId == 'recipe-lemon-chicken-orzo')
-              || (d.targetType == 'RECIPE_PHOTO' && d.targetId == 'cover-lemon-chicken-orzo-v1')))
+        return d.recipeId in recipeNames() && d.targetOwnerId != request.auth.uid
+          && ((d.commentId == '' && d.targetOwnerId == '' && d.contentPreview == recipeNames()[d.recipeId]
+            && ((d.targetType == 'RECIPE' && d.targetId == 'recipe-' + d.recipeId)
+              || (d.targetType == 'RECIPE_PHOTO' && d.targetId == 'cover-' + d.recipeId + '-v1')))
           || (d.targetType == 'PROFILE_PHOTO' && d.commentId == '' && validId(d.targetOwnerId)
             && d.contentPreview == get(profile(d.targetOwnerId)).data.username
             && samePhoto(d.targetId, 'avatar-' + d.targetOwnerId,
@@ -166,8 +185,8 @@ service cloud.firestore {
           && owner(d.reporterId) && d.status == 'NEW' && d.createdAt == request.time
           && (!('reporterName' in d) || d.reporterName == get(profile(request.auth.uid)).data.username)
           && validReason(d) && validTarget(d)
-          && (d.targetType == 'PROFILE_PHOTO' || recipeVisible())
-          && (d.targetType != 'RECIPE_PHOTO' || !exists(marker('cover-lemon-chicken-orzo-v1')))
+          && (d.targetType == 'PROFILE_PHOTO' || recipeVisible(d.recipeId))
+          && (d.targetType != 'RECIPE_PHOTO' || !exists(marker('cover-' + d.recipeId + '-v1')))
           && getAfter(reportKey(d.reporterId, d.targetId)).data.id == id;
       }
       function validDecision(d) {

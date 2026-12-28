@@ -4,12 +4,18 @@ import java.util.Date;
 
 public final class ReportReview {
     public final Report report;
-    public final String reporter, description, key, owner, comment;
+    public final String recipeId, reporter, description, key, owner, comment;
     public final Date resolved;
     public final boolean removed;
 
     public ReportReview(Report report, String reporter, String description, String key,
                         String owner, String comment, Date resolved, boolean removed) {
+        this(Report.Target.RECIPE_ID, report, reporter, description, key, owner, comment, resolved, removed);
+    }
+
+    public ReportReview(String recipeId, Report report, String reporter, String description, String key,
+                        String owner, String comment, Date resolved, boolean removed) {
+        this.recipeId = recipeId;
         this.report = report;
         this.reporter = reporter;
         this.description = description;
@@ -22,12 +28,12 @@ public final class ReportReview {
 
     public String removalKey() {
         if (report.type == Report.Type.PROFILE_PHOTO) return "avatar-" + owner;
-        if (!comment.isEmpty()) return "comment-" + comment;
+        if (!comment.isEmpty()) return "comment-" + Report.Target.discussionKey(recipeId, comment);
         return key;
     }
 
     public boolean matchesPhoto(byte[] photo) {
-        return photo != null && new Report.Target(report.type, owner, comment, "", photo).key().equals(key);
+        return photo != null && new Report.Target(recipeId, report.type, owner, comment, "", photo).key().equals(key);
     }
 
     public static boolean validRejection(String reason) {

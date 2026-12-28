@@ -89,12 +89,12 @@ final class ReportReviewPanel {
         show(R.id.review_image, available && (cover || content.photo != null));
         if (available && (cover || content.photo != null)) {
             image.setContentDescription(report.preview);
-            Object source = cover ? R.drawable.recipe_chicken : content.photo;
+            Object source = cover ? RecipePage.coverPhoto(RecipePage.find(context, item.recipeId)) : content.photo;
             Glide.with(image).load(source).override(1200, 1200).fitCenter().into(image);
         }
         show(R.id.review_open, available && report.type == Report.Type.RECIPE);
         panel.findViewById(R.id.review_open).setOnClickListener(v ->
-                dialog = new MaterialAlertDialogBuilder(context).setView(RecipePage.preview(context))
+                dialog = new MaterialAlertDialogBuilder(context).setView(RecipePage.preview(context, item.recipeId))
                         .setPositiveButton(R.string.report_close, null).show());
         show(R.id.review_accept, pending);
         show(R.id.review_reject, pending);

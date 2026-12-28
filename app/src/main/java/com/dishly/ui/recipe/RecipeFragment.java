@@ -78,7 +78,7 @@ public final class RecipeFragment extends Fragment {
         auth = new ViewModelProvider(requireActivity()).get(AuthViewModel.class);
         draft = new ViewModelProvider(this).get(RecipeViewModel.class);
         NavigationViewModel navigation = new ViewModelProvider(requireActivity()).get(NavigationViewModel.class);
-        page = new RecipePage(requireContext(), navigation::openAccount, draft);
+        page = new RecipePage(requireContext(), navigation::back, navigation::openAccount, draft);
         reportMenu(page.reportCover, R.string.report_photo, Type.RECIPE_PHOTO);
         reportMenu(page.reportRecipe, R.string.report_recipe, Type.RECIPE);
         LinearLayout rating = page.card(page.body);
@@ -166,7 +166,8 @@ public final class RecipeFragment extends Fragment {
                 return;
             }
             showRating(summary.personalRating());
-            page.average.setText(summary.display(Locale.getDefault()));
+            page.average.setText(summary.average() == 0 ? getString(R.string.home_no_ratings)
+                    : summary.display(Locale.getDefault()));
         });
         draft.comments.observe(getViewLifecycleOwner(), rows -> {
             if (rows == null) {
@@ -237,7 +238,7 @@ public final class RecipeFragment extends Fragment {
         anchor.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(requireContext(), v);
             menu.getMenu().add(label).setOnMenuItemClickListener(item -> {
-                ReportBottomSheet.open(getChildFragmentManager(), new Target(type, "", "", Target.TITLE, null));
+                ReportBottomSheet.open(getChildFragmentManager(), new Target(draft.recipe.id, type, "", "", draft.recipe.name, null));
                 return true;
             });
             menu.show();
@@ -251,7 +252,7 @@ public final class RecipeFragment extends Fragment {
         if (photo == null) return;
         Glide.with(this).load(photo).circleCrop().into(image);
         image.setOnClickListener(v -> preview(photo, doc.own ? null :
-                new Target(Type.PROFILE_PHOTO, doc.uid, "", doc.author, photo)));
+                new Target(draft.recipe.id, Type.PROFILE_PHOTO, doc.uid, "", doc.author, photo)));
     }
 
     private void preview(byte[] bytes, Target target) {
@@ -306,7 +307,7 @@ public final class RecipeFragment extends Fragment {
                 page.space(actions);
                 page.action(actions, getString(R.string.report_comment), () ->
                         ReportBottomSheet.open(getChildFragmentManager(),
-                                new Target(Type.COMMENT, doc.uid, doc.id, doc.text, null)));
+                                new Target(draft.recipe.id, Type.COMMENT, doc.uid, doc.id, doc.text, null)));
             } else {
                 page.space(actions);
                 page.action(actions, "Edit", () -> compose(doc, true, null));
@@ -358,7 +359,7 @@ public final class RecipeFragment extends Fragment {
                 }
             } else {
                 preview(bytes, doc.own ? null :
-                        new Target(Type.COMMENT_PHOTO, doc.uid, doc.id, doc.author, bytes));
+                        new Target(draft.recipe.id, Type.COMMENT_PHOTO, doc.uid, doc.id, doc.author, bytes));
             }
         });
     }

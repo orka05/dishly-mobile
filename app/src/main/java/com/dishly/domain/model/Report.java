@@ -38,10 +38,15 @@ public final class Report {
         public static final String RECIPE_ID = "lemon-chicken-orzo";
         public static final String TITLE = "Lemon Chicken & Orzo";
         public final Type type;
-        public final String owner, comment, preview;
+        public final String recipeId, owner, comment, preview;
         public final byte[] photo;
 
         public Target(Type type, String owner, String comment, String preview, byte[] photo) {
+            this(RECIPE_ID, type, owner, comment, preview, photo);
+        }
+
+        public Target(String recipeId, Type type, String owner, String comment, String preview, byte[] photo) {
+            this.recipeId = recipeId;
             this.type = type;
             this.owner = owner;
             this.comment = comment;
@@ -49,12 +54,17 @@ public final class Report {
             this.photo = photo;
         }
 
+        // Preserve existing IDs for reports submitted before the multi-recipe feed.
+        public static String discussionKey(String recipeId, String comment) {
+            return RECIPE_ID.equals(recipeId) ? comment : recipeId + ":" + comment;
+        }
+
         public String key() {
             switch (type) {
-                case RECIPE: return "recipe-" + RECIPE_ID;
-                case RECIPE_PHOTO: return "cover-" + RECIPE_ID + "-v1";
-                case COMMENT: return "comment-" + comment;
-                case COMMENT_PHOTO: return "attachment-" + comment + "-" + fingerprint(photo);
+                case RECIPE: return "recipe-" + recipeId;
+                case RECIPE_PHOTO: return "cover-" + recipeId + "-v1";
+                case COMMENT: return "comment-" + discussionKey(recipeId, comment);
+                case COMMENT_PHOTO: return "attachment-" + discussionKey(recipeId, comment) + "-" + fingerprint(photo);
                 case PROFILE_PHOTO: return "avatar-" + owner + "-" + fingerprint(photo);
                 default: throw new IllegalStateException();
             }

@@ -5,6 +5,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import com.dishly.R;
+import com.bumptech.glide.Glide;
+import com.dishly.domain.model.HomeRecipe;
+
+import java.util.Map;
 
 public final class RecipePage {
     static final int INK = 0xff1b1918, ORANGE = 0xffb84d00, MUTED = 0xff665d56;
@@ -15,11 +19,24 @@ public final class RecipePage {
     final TextView average, reportCover, reportRecipe;
     private final Context context;
 
-    public static View preview(Context context) {
-        return new RecipePage(context, null, null).scroll;
+    public static HomeRecipe find(Context context, String id) {
+        return com.dishly.data.local.WebRecipes.read(context.getResources()).stream()
+                .filter(recipe -> recipe.id.equals(id)).findFirst().orElseThrow(IllegalArgumentException::new);
     }
 
-    RecipePage(Context context, Runnable account, RecipeViewModel model) {
+    public static int coverPhoto(HomeRecipe recipe) {
+        return recipe.photo == R.drawable.home_chicken ? R.drawable.recipe_chicken : recipe.photo;
+    }
+
+    public static View preview(Context context, String id) {
+        return new RecipePage(context, null, null, null, find(context, id)).scroll;
+    }
+
+    RecipePage(Context context, Runnable goBack, Runnable account, RecipeViewModel model) {
+        this(context, goBack, account, model, model.recipe);
+    }
+
+    private RecipePage(Context context, Runnable goBack, Runnable account, RecipeViewModel model, HomeRecipe recipe) {
         this.context = context;
         scroll = new ScrollView(context);
         scroll.setBackgroundColor(0xfffbf7f2);
@@ -36,46 +53,55 @@ public final class RecipePage {
         content.setPadding(dp(17), 0, dp(17), dp(48));
         LinearLayout back = row(content);
         icon(back, R.drawable.recipe_back, 18, 18);
-        if (account != null) action(back, "Account", account);
+        if (model != null) {
+            action(back, context.getString(R.string.home_back), goBack);
+            back.setOnClickListener(v -> goBack.run());
+            space(back);
+            action(back, context.getString(R.string.home_account), account);
+        }
         unavailable = text(content, "", 18, MUTED, true);
         body = column(content);
         body.setVisibility(View.GONE);
         cover = new FrameLayout(context);
         body.addView(cover, -1, -2);
-        ImageView hero = icon(cover, R.drawable.recipe_chicken, -1, 220);
-        hero.setScaleType(ImageView.ScaleType.FIT_XY);
+        ImageView hero = icon(cover, 0, -1, 220);
+        Glide.with(context).load(coverPhoto(recipe)).centerCrop().into(hero);
         reportCover = more(cover, R.string.report_photo);
         FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END | Gravity.TOP);
         position.setMargins(dp(10), dp(10), dp(10), dp(10));
         reportCover.setLayoutParams(position);
         LinearLayout title = row(body);
-        text(title, "Lemon Chicken\n& Orzo", 34, INK, true)
+        text(title, recipe.name, 34, INK, true)
                 .setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         reportRecipe = more(title, R.string.report_recipe);
+        text(body, context.getString(R.string.home_chef, recipe.author), 14, MUTED, false);
         LinearLayout stats = row(body);
-        ImageView star = icon(stats, R.drawable.recipe_star, 17, 17);
+        icon(stats, R.drawable.recipe_star, 17, 17);
         average = text(stats, "...", 14, MUTED, false);
         space(stats);
         icon(stats, R.drawable.recipe_clock, 17, 17);
-        text(stats, "30 min", 14, MUTED, false);
+        text(stats, context.getString(R.string.home_minutes, recipe.minutes), 14, MUTED, false);
         space(stats);
         icon(stats, R.drawable.recipe_people, 17, 17);
-        text(stats, "2 servings", 14, MUTED, false);
-        text(body, "Golden chicken and tender orzo in a bright lemon sauce, finished with spinach and Parmesan.", 16,
-                MUTED, false);
+        String servings = context.getString(R.string.home_servings, recipe.servings);
+        text(stats, servings, 14, MUTED, false);
+        text(body, android.text.TextUtils.join(" · ", new String[]{recipe.meal, recipe.dish, recipe.diet}), 14, MUTED, false);
+        String allergens = recipe.allergens.isEmpty() ? context.getString(R.string.home_allergens_unknown)
+                : android.text.TextUtils.join(", ", recipe.allergens);
+        text(body, context.getString(R.string.home_allergens, allergens), 14, MUTED, false);
+        text(body, recipe.story, 16, MUTED, false);
         if (model == null) {
             header.setVisibility(View.GONE);
             back.setVisibility(View.GONE);
             unavailable.setVisibility(View.GONE);
             reportRecipe.setVisibility(View.GONE);
             cover.setVisibility(View.GONE);
+            stats.getChildAt(0).setVisibility(View.GONE);
             average.setVisibility(View.GONE);
-            star.setVisibility(View.GONE);
             body.setVisibility(View.VISIBLE);
-            instructions();
-            return;
         }
         LinearLayout controls = row(body);
+        controls.setVisibility(model == null ? View.GONE : View.VISIBLE);
         controls.setPadding(dp(12), dp(8), dp(12), dp(14));
         LinearLayout start = row(controls);
         start.setLayoutParams(new LinearLayout.LayoutParams(0, dp(48), 1));
@@ -85,47 +111,39 @@ public final class RecipePage {
         start.addView(pot);
         icon(pot, R.drawable.recipe_cook, 18, 18);
         icon(pot, R.drawable.recipe_pot, 20, 20);
-        text(start, "Start preparing", 16, 0xffffffff, true);
+        text(start, context.getString(R.string.home_start), 16, 0xffffffff, true);
         ImageView heart = icon(controls, R.drawable.recipe_heart, 48, 48);
         heart.setBackground(box(0xfffffdfa));
         heart.setPadding(dp(12), dp(12), dp(12), dp(12));
-        heart.setContentDescription("Favorite");
-        heart.setSelected(model.favorite());
+        heart.setContentDescription(context.getString(R.string.profile_favorites));
+        heart.setSelected(model != null && model.favorite());
         heart.setBackground(box(heart.isSelected() ? 0xffffd6bc : 0xfffffdfa));
         heart.setOnClickListener(v -> {
             v.setSelected(!v.isSelected());
             model.setFavorite(v.isSelected());
             v.setBackground(box(v.isSelected() ? 0xffffd6bc : 0xfffffdfa));
         });
-        LinearLayout ingredients = instructions();
-        start.setOnClickListener(v -> scroll.smoothScrollTo(0, ingredients.getTop() + body.getTop() + content.getTop()));
-    }
-
-    private LinearLayout instructions() {
         LinearLayout ingredients = card(body);
         LinearLayout heading = row(ingredients);
-        text(heading, "Ingredients", 24, INK, true);
+        text(heading, context.getString(R.string.home_ingredients), 24, INK, true);
         space(heading);
-        text(heading, "2 servings", 13, ORANGE, true);
-        String[] names = { "Boneless chicken breast", "Orzo", "Chicken stock", "Lemon", "Garlic", "Olive oil",
-                "Parmesan", "Baby spinach" };
-        String[] amounts = { "300 g", "150 g", "350 ml", "1", "2 cloves", "1 tbsp", "30 g", "50 g" };
-        for (int i = 0; i < names.length; i++) {
+        text(heading, servings, 13, ORANGE, true);
+        for (Map.Entry<String, String> entry : recipe.ingredients.entrySet()) {
             LinearLayout line = row(ingredients);
             line.setMinimumHeight(dp(42));
             text(line, "\u2022", 20, ORANGE, true);
-            TextView ingredient = text(line, names[i], 15, INK, false);
+            TextView ingredient = text(line, entry.getValue(), 15, INK, false);
             ingredient.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-            text(line, amounts[i], 15, INK, true);
+            text(line, recipe.amounts.get(entry.getKey()), 15, INK, true);
         }
-        text(body, "Instructions", 25, INK, true);
-        step("1", "Sear the chicken",
-                "Season the chicken, then sear in olive oil until golden. Transfer it to a plate.");
-        step("2", "Simmer the orzo",
-                "Add garlic and orzo to the pan. Stir in the stock and lemon zest, then simmer until the orzo is tender.");
-        step("3", "Finish and serve",
-                "Return the chicken to the pan to finish cooking. Stir in the spinach, Parmesan and lemon juice before serving.");
-        return ingredients;
+        start.setOnClickListener(v -> {
+            model.startPreparing();
+            scroll.smoothScrollTo(0, ingredients.getTop() + body.getTop() + content.getTop());
+        });
+        text(body, context.getString(R.string.home_instructions), 25, INK, true);
+        int number = 1;
+        for (Map.Entry<String, String> entry : recipe.steps.entrySet())
+            step(String.valueOf(number++), entry.getKey(), entry.getValue());
     }
 
     private TextView more(ViewGroup parent, int description) {

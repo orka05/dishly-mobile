@@ -16,6 +16,15 @@ public class ReportTest {
                 new Target(Type.COMMENT_PHOTO, "a", "d", "", bytes).key());
     }
 
+    @Test public void reportsAreScopedToRecipeAndKeepExistingKeys() {
+        Target first = new Target(Type.COMMENT, "alice", "same", "text", null);
+        Target second = new Target("creamy-tomato-pasta", Type.COMMENT, "alice", "same", "text", null);
+        assertEquals("comment-same", first.key());
+        assertEquals("comment-creamy-tomato-pasta:same", second.key());
+        assertEquals("cover-creamy-tomato-pasta-v1", new Target(second.recipeId, Type.RECIPE_PHOTO,
+                "", "", "Creamy Tomato Pasta", null).key());
+    }
+
     @Test public void validatesReasonsAndDetails() {
         for (Type type : Type.values()) assertTrue(Arrays.asList(type.reasons()).contains(Reason.OTHER));
         assertFalse(Arrays.asList(Type.COMMENT.reasons()).contains(Reason.DANGEROUS));

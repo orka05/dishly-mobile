@@ -81,7 +81,7 @@ public final class ReportRepositoryImpl implements ReportRepository {
         data.put("targetType", target.type.name());
         data.put("targetId", key);
         data.put("targetOwnerId", target.owner);
-        data.put("recipeId", Report.Target.RECIPE_ID);
+        data.put("recipeId", target.recipeId);
         data.put("commentId", target.comment);
         data.put("contentPreview", target.preview);
         data.put("reason", reason.name());
