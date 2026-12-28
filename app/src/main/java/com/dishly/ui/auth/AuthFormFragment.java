@@ -59,10 +59,12 @@ abstract class AuthFormFragment extends Fragment {
         Runnable validate = () -> {
             String secret = password.getText().toString();
             boolean nameOk = !needsName || AuthValidator.validName(value(name));
-            boolean emailOk = !credentials || AuthViewModel.validEmail(value(email));
+                boolean emailOk = !credentials || (screen == Screen.LOGIN
+                    ? AuthViewModel.validLogin(value(email)) : AuthViewModel.validEmail(value(email)));
             boolean passwordOk = !credentials || (screen == Screen.LOGIN ? !secret.isEmpty() : AuthValidator.validPassword(secret));
             error(view, R.id.name_box, !nameOk && name.length() > 0, R.string.auth_invalid_name);
-            error(view, R.id.email_box, !emailOk && email.length() > 0, R.string.auth_invalid_email);
+                error(view, R.id.email_box, !emailOk && email.length() > 0,
+                    screen == Screen.LOGIN ? R.string.auth_invalid_identifier : R.string.auth_invalid_email);
             error(view, R.id.password_box, !passwordOk && !secret.isEmpty(), R.string.auth_invalid_password);
             submit.setEnabled(!model.busy() && nameOk && emailOk && passwordOk);
         };

@@ -48,13 +48,20 @@ service cloud.firestore {
     }
 
     match /profiles/{uid} {
+      function validName(name) {
+        return name is string && name.matches('[a-zA-Z0-9._]{3,30}') && !name.matches('__.*__');
+      }
       allow get: if owner(uid);
       allow create: if owner(uid)
         && request.resource.data.keys().hasOnly(['username'])
-        && request.resource.data.username is string
-        && request.resource.data.username.matches('[a-zA-Z0-9._]{3,30}')
-        && !request.resource.data.username.matches('__.*__')
+        && validName(request.resource.data.username)
         && getAfter(username(request.resource.data.username.lower())).data.uid == uid;
+      allow update: if owner(uid) && signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['location','bio','photo'])
+        && request.resource.data.location is string && request.resource.data.location.size() <= 100
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 500
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is bytes
+          && request.resource.data.photo.size() > 0 && request.resource.data.photo.size() <= 200000));
     }
 
     match /usernames/{keyName} {
@@ -64,6 +71,15 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && getAfter(profile(request.auth.uid)).data.username.lower() == keyName;
     }
+    match /loginEmails/{keyName} {
+      allow get: if keyName.matches('[a-z0-9._]{3,30}') && !keyName.matches('__.*__');
+      allow create, update: if signedIn()
+        && get(profile(request.auth.uid)).data.username.lower() == keyName
+        && get(username(keyName)).data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email == request.auth.token.email;
+    }
+
     function admin() { return signedIn() && request.auth.token.get('admin', false) == true; }
     function item(id) { return /databases/$(database)/documents/catalog/$(id); }
     function proposal(id) { return /databases/$(database)/documents/catalogSuggestions/$(id); }

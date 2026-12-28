@@ -3,9 +3,11 @@ package com.dishly;
 import android.content.Context;
 import com.dishly.data.repository.AuthRepositoryImpl;
 import com.dishly.data.repository.CatalogRepositoryImpl;
+import com.dishly.data.repository.ProfileRepositoryImpl;
 import com.dishly.data.repository.RecipeRepositoryImpl;
 import com.dishly.domain.repository.AuthRepository;
 import com.dishly.domain.repository.CatalogRepository;
+import com.dishly.domain.repository.ProfileRepository;
 import com.dishly.domain.repository.RecipeRepository;
 
 public final class AppDependencies {
@@ -13,6 +15,7 @@ public final class AppDependencies {
 
     public static AuthRepository auth() { return new AuthRepositoryImpl(); }
     public static CatalogRepository catalog() { return new CatalogRepositoryImpl(); }
+    public static ProfileRepository profile() { return new ProfileRepositoryImpl(); }
     public static RecipeRepository recipe(Context context) {
         return new RecipeRepositoryImpl(context.getApplicationContext());
     }

@@ -1,5 +1,7 @@
 package com.dishly.ui.recipe;
 
+import com.dishly.ui.common.PhotoCompressor;
+
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -47,7 +49,7 @@ public final class RecipeFragment extends Fragment {
                 executor.execute(() -> {
                     byte[] result = null;
                     try {
-                        result = CommentPhoto.compress(resolver, uri);
+                        result = PhotoCompressor.compress(resolver, uri);
                     } catch (Exception ignored) {
                         /* Report unreadable content on the UI thread. */ }
                     byte[] photo = result;

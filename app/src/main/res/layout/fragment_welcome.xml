@@ -12,23 +12,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    tools:context=".auth.ui.WelcomeFragment">
+    tools:context=".ui.auth.WelcomeFragment">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/splash_min_content_height"
         android:paddingStart="@dimen/splash_horizontal_padding"
         android:paddingEnd="@dimen/splash_horizontal_padding">
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_catalog"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/catalog_title"
-            android:textColor="@color/catalog_action"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/brand_center"
             android:layout_width="wrap_content"
@@ -63,25 +53,10 @@
                 app:fontFamily="@font/nunito_extra_bold" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/change_password"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp" android:visibility="gone"
-            android:text="@string/change_password" android:textColor="@color/splash_text"
-            android:minHeight="@dimen/splash_button_height"
-            app:cornerRadius="@dimen/splash_button_corner_radius"
-            app:fontFamily="@font/dm_sans_medium"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/brand"
-            app:layout_constraintBottom_toTopOf="@id/get_started_button"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:layout_constraintVertical_bias="1" />
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/get_started_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:layout_goneMarginTop="@dimen/splash_actions_spacing"
+            android:layout_marginTop="@dimen/splash_actions_spacing"
             android:fontFamily="@font/dm_sans_medium"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -98,7 +73,8 @@
             app:layout_constraintBottom_toTopOf="@id/login_button"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/change_password"
+            app:layout_constraintTop_toBottomOf="@id/brand"
+            app:layout_constraintVertical_chainStyle="packed"
             app:layout_constraintVertical_bias="1" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/login_button"
