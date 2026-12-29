@@ -1,6 +1,6 @@
 package com.dishly.domain.model;
 
-public final class Suggestion {
+public class Suggestion {
     public final String id;
     public final CatalogItem.Group group;
     public final String name;

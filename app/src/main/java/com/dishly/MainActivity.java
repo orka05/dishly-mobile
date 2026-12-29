@@ -1,5 +1,6 @@
 package com.dishly;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -16,6 +17,8 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.dishly.ui.profile.ProfileFragment;
+import com.dishly.ui.requests.RequestsFragment;
+import com.dishly.ui.requests.CategoryAlerts;
 import com.dishly.ui.report.MyReportsFragment;
 import com.dishly.ui.report.ManageReportsFragment;
 import com.dishly.ui.report.MyReportsViewModel;
@@ -35,6 +38,14 @@ import com.dishly.ui.NavigationViewModel.Destination;
 import com.dishly.ui.recipe.RecipeFragment;
 
 public class MainActivity extends AppCompatActivity {
+    private CategoryAlerts categoryAlerts;
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        categoryAlerts.openNotification();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
 
         AuthViewModel model = new ViewModelProvider(this).get(AuthViewModel.class);
         NavigationViewModel navigation = new ViewModelProvider(this).get(NavigationViewModel.class);
+        categoryAlerts = new CategoryAlerts(this, navigation, model);
         MyReportsViewModel reports = new ViewModelProvider(this).get(MyReportsViewModel.class);
         model.screen().observe(this, screen -> reports.setSignedIn(screen == Screen.SIGNED_IN));
         reports.notifications.observe(this, message -> {
@@ -86,8 +98,12 @@ public class MainActivity extends AppCompatActivity {
             if (model.busy() || !target.isInstance(current)) {
                 WindowCompat.getInsetsController(getWindow(), container).hide(WindowInsetsCompat.Type.ime());
             }
-            if (!target.isInstance(current)) {
+            boolean review = route == Destination.REVIEW;
+            boolean switchRequests = current instanceof RequestsFragment && target == RequestsFragment.class
+                    && current.requireArguments().getBoolean("review") != review;
+            if (!target.isInstance(current) || switchRequests) {
                 Bundle args = new Bundle();
+                if (target == RequestsFragment.class) args.putBoolean("review", review);
                 if (target == RecipeFragment.class)
                     args.putString("recipeId", navigation.recipeId);
                 manager.beginTransaction().setReorderingAllowed(true)
@@ -116,6 +132,8 @@ public class MainActivity extends AppCompatActivity {
                     return ManageReportsFragment.class;
                 if (route == Destination.REPORTS)
                     return MyReportsFragment.class;
+                if (route == Destination.REQUESTS || route == Destination.REVIEW)
+                    return RequestsFragment.class;
                 if (route == Destination.CATALOG)
                     return CatalogFragment.class;
                 return route == Destination.RECIPE ? RecipeFragment.class : HomeFragment.class;

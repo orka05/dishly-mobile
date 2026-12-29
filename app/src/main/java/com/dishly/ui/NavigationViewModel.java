@@ -8,7 +8,7 @@ import com.dishly.domain.service.HomeFeed.Section;
 import com.dishly.domain.service.RecipeSearch;
 
 public final class NavigationViewModel extends ViewModel {
-    public enum Destination { HOME, SEARCH, RECIPE, ACCOUNT, CATALOG, REPORTS, MODERATION }
+    public enum Destination { HOME, SEARCH, RECIPE, ACCOUNT, CATALOG, REPORTS, MODERATION, REQUESTS, REVIEW }
 
     private final MutableLiveData<Destination> current = new MutableLiveData<>(Destination.HOME);
     private Destination beforeAccount = Destination.HOME;
@@ -57,9 +57,16 @@ public final class NavigationViewModel extends ViewModel {
         if (current.getValue() == Destination.ACCOUNT) current.setValue(Destination.MODERATION);
     }
 
+    public void openRequests(boolean review) {
+        current.setValue(review ? Destination.REVIEW : Destination.REQUESTS);
+    }
+
     public void back() {
         Destination from = current.getValue();
-        if (from == Destination.CATALOG || from == Destination.REPORTS || from == Destination.MODERATION)
+        if (from == Destination.REVIEW)
+            current.setValue(Destination.CATALOG);
+        else if (from == Destination.CATALOG || from == Destination.REPORTS
+                || from == Destination.MODERATION || from == Destination.REQUESTS)
             current.setValue(Destination.ACCOUNT);
         else if (current.getValue() == Destination.ACCOUNT) current.setValue(beforeAccount);
         else if (from == Destination.RECIPE) current.setValue(beforeRecipe);
