@@ -19,6 +19,8 @@ public interface CatalogRepository {
 
     Subscription observe(Observer observer);
 
+    Subscription observeActive(Callback<List<CatalogItem>> callback);
+
     void save(CatalogItem original, CatalogItem.Group group, String name, boolean active,
             Suggestion source, Callback<Result> callback);
 }

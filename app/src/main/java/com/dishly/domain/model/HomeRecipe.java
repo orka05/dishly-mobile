@@ -15,6 +15,7 @@ public final class HomeRecipe {
     public final Map<String, String> amounts = new LinkedHashMap<>();
     public final Map<String, String> steps = new LinkedHashMap<>();
     public final List<String> allergens = new ArrayList<>();
+    public final List<String> preparations = new ArrayList<>();
     public String author;
     public String story;
     public String meal;

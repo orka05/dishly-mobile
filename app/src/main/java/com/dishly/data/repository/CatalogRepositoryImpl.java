@@ -13,6 +13,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,10 +36,15 @@ public final class CatalogRepositoryImpl implements CatalogRepository {
     }
 
     @Override
-    public Subscription observe(Observer observer) {
-        ListenerRegistration catalog = items.addSnapshotListener((snapshot, error) -> {
+    public Subscription observeActive(Callback<List<CatalogItem>> callback) {
+        return observeItems(items.whereEqualTo("active", true), callback);
+    }
+
+    private Subscription observeItems(Query query,
+                                      Callback<List<CatalogItem>> callback) {
+        return query.addSnapshotListener((snapshot, error) -> {
             if (error != null) {
-                observer.failed(FirebaseResult.failure(error));
+                callback.complete(null, FirebaseResult.failure(error));
                 return;
             }
             List<CatalogItem> rows = new ArrayList<>();
@@ -50,10 +56,18 @@ public final class CatalogRepositoryImpl implements CatalogRepository {
                             doc.getLong("usageCount"), doc.getString("examples")));
                 }
             } catch (RuntimeException malformed) {
-                observer.failed(Callback.Failure.OTHER);
+                callback.complete(null, Callback.Failure.OTHER);
                 return;
             }
-            observer.items(rows);
+            callback.complete(rows, null);
+        })::remove;
+    }
+
+    @Override
+    public Subscription observe(Observer observer) {
+        Subscription catalog = observeItems(items, (rows, error) -> {
+            if (error != null) observer.failed(error);
+            else observer.items(rows);
         });
         ListenerRegistration pending = suggestions.whereEqualTo("itemId", null)
                 .addSnapshotListener((snapshot, error) -> {

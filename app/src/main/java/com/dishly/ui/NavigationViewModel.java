@@ -5,20 +5,35 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.dishly.domain.service.HomeFeed.Section;
+import com.dishly.domain.service.RecipeSearch;
 
 public final class NavigationViewModel extends ViewModel {
-    public enum Destination { HOME, RECIPE, ACCOUNT, CATALOG, REPORTS, MODERATION }
+    public enum Destination { HOME, SEARCH, RECIPE, ACCOUNT, CATALOG, REPORTS, MODERATION }
 
     private final MutableLiveData<Destination> current = new MutableLiveData<>(Destination.HOME);
     private Destination beforeAccount = Destination.HOME;
     public Section homeSection = Section.POPULAR;
     public int homeScroll;
+    private Destination beforeRecipe = Destination.HOME;
     public String recipeId;
+    public RecipeSearch search = new RecipeSearch();
+    public int searchScroll;
+    public boolean showFilters;
+    public boolean focusSearch;
+
+    public void openSearch(boolean filters) {
+        search = new RecipeSearch();
+        searchScroll = 0;
+        showFilters = filters;
+        focusSearch = !filters;
+        current.setValue(Destination.SEARCH);
+    }
 
     public LiveData<Destination> destination() { return current; }
 
     public void openRecipe(String id) {
-        if (current.getValue() != Destination.HOME) return;
+        if (current.getValue() != Destination.HOME && current.getValue() != Destination.SEARCH) return;
+        beforeRecipe = current.getValue();
         recipeId = id;
         current.setValue(Destination.RECIPE);
     }
@@ -47,11 +62,14 @@ public final class NavigationViewModel extends ViewModel {
         if (from == Destination.CATALOG || from == Destination.REPORTS || from == Destination.MODERATION)
             current.setValue(Destination.ACCOUNT);
         else if (current.getValue() == Destination.ACCOUNT) current.setValue(beforeAccount);
+        else if (from == Destination.RECIPE) current.setValue(beforeRecipe);
         else current.setValue(Destination.HOME);
     }
 
     public void reset() {
         recipeId = null;
+        search = new RecipeSearch();
+        beforeRecipe = Destination.HOME;
         homeSection = Section.POPULAR;
         homeScroll = 0;
         beforeAccount = Destination.HOME;

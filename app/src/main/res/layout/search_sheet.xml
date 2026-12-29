@@ -1,0 +1,73 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:theme="@style/ThemeOverlay.Material3.Light"
+    android:background="@color/profile_surface"
+    android:orientation="vertical" android:padding="18dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView style="@style/SearchTitle" android:layout_width="0dp" android:layout_weight="1"
+            android:textSize="24sp" android:text="@string/search_filters" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/search_reset"
+            style="@style/CatalogLink" android:text="@string/search_reset" />
+        <ImageButton android:id="@+id/search_close" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/search_close" android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/search_close" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/search_catalog_error" style="@style/HomeText.Caption"
+                android:text="@string/search_catalog_error" android:visibility="gone" />
+            <CheckBox android:id="@+id/search_available" style="@style/HomeText" android:minHeight="48dp"
+                android:text="@string/search_available" />
+            <TextView android:id="@+id/search_pantry" style="@style/HomeText.Caption" />
+            <TextView style="@style/SearchHeading" android:text="@string/search_time" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:layout_marginTop="6dp">
+                <EditText android:id="@+id/search_min" style="@style/HomeText"
+                    android:layout_width="0dp" android:layout_weight="1" android:minHeight="48dp"
+                    android:inputType="number" android:maxLength="6" android:padding="10dp"
+                    android:background="@drawable/report_field" android:hint="@string/search_min"
+                    android:textColorHint="@color/home_muted" />
+                <Spinner android:id="@+id/search_min_unit" android:layout_width="100dp"
+                    android:layout_height="48dp" android:entries="@array/search_units"
+                    android:contentDescription="@string/search_min" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:layout_marginTop="6dp">
+                <EditText android:id="@+id/search_max" style="@style/HomeText"
+                    android:layout_width="0dp" android:layout_weight="1" android:minHeight="48dp"
+                    android:inputType="number" android:maxLength="6" android:padding="10dp"
+                    android:background="@drawable/report_field" android:hint="@string/search_max"
+                    android:textColorHint="@color/home_muted" />
+                <Spinner android:id="@+id/search_max_unit" android:layout_width="100dp"
+                    android:layout_height="48dp" android:entries="@array/search_units"
+                    android:contentDescription="@string/search_max" />
+            </LinearLayout>
+            <TextView android:id="@+id/search_range" style="@style/HomeText" android:textColor="@color/profile_accent"
+                android:text="@string/search_range" android:visibility="gone" />
+            <TextView style="@style/SearchHeading" android:text="@string/search_meal" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/search_meal"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/SearchHeading" android:text="@string/search_dish" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/search_dish"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/SearchHeading" android:text="@string/search_diet" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/search_diet"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/SearchHeading" android:text="@string/search_method" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/search_method"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/SearchHeading" android:text="@string/search_allergen" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/search_allergen"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/HomeText.Caption" android:text="@string/search_unknown" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/search_apply"
+        android:layout_width="match_parent" android:layout_height="60dp"
+        android:layout_marginTop="10dp" app:cornerRadius="16dp" android:textColor="@color/home_ink"
+        app:backgroundTint="@color/dishly_primary" />
+</LinearLayout>

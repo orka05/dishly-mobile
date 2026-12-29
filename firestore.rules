@@ -23,7 +23,19 @@ service cloud.firestore {
         'salmon-avocado-bowl': 'Salmon & Avocado Bowl',
         'chipotle-shrimp-tacos': 'Chipotle Shrimp Tacos',
         'spinach-ricotta-lasagna': 'Spinach & Ricotta Lasagna',
-        'berry-yogurt-granola': 'Berry & Yogurt Granola'
+        'berry-yogurt-granola': 'Berry & Yogurt Granola',
+        'blueberry-pancakes': 'Blueberry Pancakes',
+        'avocado-egg-toast': 'Avocado Egg Toast',
+        'avocado-chickpea-salad': 'Avocado Chickpea Salad',
+        'three-cheese-pizza': 'Three Cheese Pizza',
+        'classic-cheeseburger': 'Classic Cheeseburger',
+        'garlic-chicken-toast': 'Garlic Chicken Toast',
+        'chocolate-layer-cake': 'Chocolate Layer Cake',
+        'roasted-tomato-quinoa': 'Roasted Tomato Quinoa',
+        'avocado-beef-burger': 'Avocado Beef Burger',
+        'garlic-shrimp-pasta': 'Garlic Shrimp Pasta',
+        'sesame-salmon-bowl': 'Sesame Salmon Bowl',
+        'walnut-olive-salad': 'Walnut Olive Salad'
       };
     }
     function recipeVisible(id) { return !exists(marker('recipe-' + id)); }

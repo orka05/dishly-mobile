@@ -1,5 +1,5 @@
 <resources>
-    <!-- Web demo votes stay on the device and are not posted to Firestore. -->
+    <!-- Demo votes stay on the device and are not posted to Firestore. -->
     <string-array name="home_imported_ratings" translatable="false">
         <item>lemon-chicken-orzo,5,5,5</item>
         <item>roasted-pumpkin-soup,5,5,4</item>
@@ -8,5 +8,16 @@
         <item>salmon-avocado-bowl,4,4,5</item>
         <item>chipotle-shrimp-tacos,5,4,4</item>
         <item>spinach-ricotta-lasagna,4,4,4</item>
+        <item>blueberry-pancakes,5,5,4,5</item>
+        <item>avocado-egg-toast,4,5,4</item>
+        <item>avocado-chickpea-salad,4,5,5</item>
+        <item>three-cheese-pizza,5,5,5,4</item>
+        <item>classic-cheeseburger,4,3,4</item>
+        <item>garlic-chicken-toast,4,4,5</item>
+        <item>chocolate-layer-cake,5,5,5,5,5</item>
+        <item>roasted-tomato-quinoa,3,4,4</item>
+        <item>avocado-beef-burger,4,4,5,5</item>
+        <item>garlic-shrimp-pasta,5,4,5,5</item>
+        <item>sesame-salmon-bowl,4,5,4,5</item>
     </string-array>
 </resources>

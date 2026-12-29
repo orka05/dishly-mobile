@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:padding="10dp"
+    android:background="@drawable/report_field" android:foreground="?selectableItemBackground"
+    android:focusable="true" android:gravity="center_vertical">
+    <com.google.android.material.imageview.ShapeableImageView
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/home_photo" android:layout_width="96dp" android:layout_height="124dp"
+        android:layout_marginEnd="12dp" android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/SearchPhoto" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/home_name" style="@style/SearchTitle" />
+        <TextView android:id="@+id/search_author" style="@style/HomeText.Caption" />
+        <TextView android:id="@+id/search_meta" style="@style/HomeText" android:layout_marginTop="6dp" />
+        <TextView android:id="@+id/search_allergens" style="@style/HomeText.Caption" />
+        <TextView android:id="@+id/search_details" style="@style/HomeText.Caption" />
+        <TextView android:id="@+id/home_score" style="@style/HomeText.Badge" android:layout_marginTop="6dp" />
+    </LinearLayout>
+</LinearLayout>

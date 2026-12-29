@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="12dp" android:gravity="center_vertical">
+    <EditText
+        android:id="@+id/search_query"
+        style="@style/HomeText"
+        android:layout_width="0dp" android:layout_weight="1"
+        android:minHeight="50dp"
+        android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:background="@drawable/report_field"
+        android:drawableStart="@drawable/search_glass" android:drawablePadding="8dp"
+        android:hint="@string/search_hint" android:textColorHint="@color/home_muted"
+        android:singleLine="true" android:inputType="text" android:imeOptions="actionSearch"
+        android:saveEnabled="false" android:focusable="false" android:cursorVisible="false" />
+    <com.google.android.material.button.MaterialButton
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/search_filters" android:layout_width="wrap_content"
+        android:layout_height="50dp" android:minWidth="50dp" android:layout_marginStart="8dp"
+        android:insetTop="0dp" android:insetBottom="0dp" android:padding="12dp"
+        android:contentDescription="@string/search_filters" android:textColor="@color/home_ink"
+        app:icon="@drawable/search_filters" app:iconGravity="textStart" app:iconPadding="0dp"
+        app:iconTint="@color/home_ink" app:cornerRadius="14dp" app:backgroundTint="@color/dishly_primary" />
+</LinearLayout>

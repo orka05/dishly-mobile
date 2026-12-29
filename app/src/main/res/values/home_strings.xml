@@ -59,4 +59,12 @@
     <string name="home_plan_removed">Removed from meal plan</string>
     <string name="home_plan_hint">Recipes saved for your next meals</string>
     <string name="home_favorites_hint">Recipes you marked with a heart</string>
+    <string name="home_dessert">Dessert</string>
+    <string name="home_salad">Salad</string>
+    <string name="home_pizza">Pizza</string>
+    <string name="home_snack">Snack</string>
+    <string name="home_sesame">Sesame</string>
+    <string name="home_nuts">Tree nuts</string>
+    <string name="home_eggs">Eggs</string>
+    <string name="home_soy">Soy</string>
 </resources>

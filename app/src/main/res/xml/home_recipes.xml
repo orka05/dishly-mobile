@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dishly web home catalog. Publication dates are relative to the 2026-12-28 import. -->
+<!-- Dishly demo catalog. Publication dates are relative to the 2026-12-28 import. -->
 <recipes>
     <recipe id="lemon-chicken-orzo" name="Lemon Chicken &amp; Orzo"
         photo="@drawable/home_chicken" publishedAt="1798070400000"
@@ -16,9 +16,9 @@
         <ingredient id="baby-spinach" name="Baby spinach" amount="50 g" />
         <allergen name="@string/home_gluten" />
         <allergen name="@string/home_milk" />
-        <step title="Sear the chicken" body="Season and sear the chicken in olive oil until golden. Transfer it to a plate." />
-        <step title="Simmer the orzo" body="Add the garlic, orzo, stock and lemon zest. Simmer until the orzo is tender." />
-        <step title="Finish and serve" body="Return the chicken and cook it through. Stir in spinach, Parmesan and lemon juice." />
+        <step method="@string/search_fry" title="Sear the chicken" body="Season and sear the chicken in olive oil until golden. Transfer it to a plate." />
+        <step method="@string/search_simmer" title="Simmer the orzo" body="Add the garlic, orzo, stock and lemon zest. Simmer until the orzo is tender." />
+        <step method="@string/search_simmer" title="Finish and serve" body="Return the chicken and cook it through. Stir in spinach, Parmesan and lemon juice." />
     </recipe>
     <recipe id="roasted-pumpkin-soup" name="Roasted Pumpkin Soup"
         photo="@drawable/home_roasted_pumpkin_soup" publishedAt="1797465600000"
@@ -30,7 +30,7 @@
         <ingredient id="olive-oil" name="Olive oil" amount="100 ml" />
         <ingredient id="cream" name="Cream" amount="100 ml" />
         <allergen name="@string/home_milk" />
-        <step title="Roast and blend" body="Roast the pumpkin with garlic and olive oil, then blend with cream." />
+        <step method="@string/search_bake" title="Roast and blend" body="Roast the pumpkin with garlic and olive oil, then blend with cream." />
     </recipe>
     <recipe id="mediterranean-grain-bowl" name="Mediterranean Grain Bowl"
         photo="@drawable/home_mediterranean_grain_bowl" publishedAt="1797897600000"
@@ -43,7 +43,7 @@
         <ingredient id="cucumber" name="Cucumber" amount="1" />
         <ingredient id="lemon" name="Lemon" amount="1" />
         <ingredient id="olive-oil" name="Olive oil" amount="100 ml" />
-        <step title="Assemble the bowl" body="Cook the quinoa, then toss it with chickpeas, diced vegetables, lemon and olive oil." />
+        <step method="@string/search_boil" title="Assemble the bowl" body="Cook the quinoa, then toss it with chickpeas, diced vegetables, lemon and olive oil." />
     </recipe>
     <recipe id="creamy-tomato-pasta" name="Creamy Tomato Pasta"
         photo="@drawable/home_creamy_tomato_pasta" publishedAt="1798329600000"
@@ -57,7 +57,7 @@
         <ingredient id="parmesan" name="Parmesan" amount="100 g" />
         <allergen name="@string/home_gluten" />
         <allergen name="@string/home_milk" />
-        <step title="Toss the pasta" body="Cook pasta and toss it with sauteed tomatoes, garlic, cream and Parmesan." />
+        <step method="@string/search_boil" title="Toss the pasta" body="Cook pasta and toss it with sauteed tomatoes, garlic, cream and Parmesan." />
     </recipe>
     <recipe id="salmon-avocado-bowl" name="Salmon &amp; Avocado Bowl"
         photo="@drawable/home_salmon_avocado_bowl" publishedAt="1797811200000"
@@ -68,7 +68,8 @@
         <ingredient id="avocado" name="Avocado" amount="1" />
         <ingredient id="quinoa" name="Quinoa" amount="100 g" />
         <ingredient id="lemon" name="Lemon" amount="1" />
-        <step title="Assemble the bowl" body="Cook the quinoa and salmon. Add avocado and finish with lemon." />
+        <allergen name="@string/home_fish" />
+        <step method="@string/search_boil" title="Assemble the bowl" body="Cook the quinoa and salmon. Add avocado and finish with lemon." />
     </recipe>
     <recipe id="chipotle-shrimp-tacos" name="Chipotle Shrimp Tacos"
         photo="@drawable/home_chipotle_shrimp_tacos" publishedAt="1798416000000"
@@ -79,7 +80,8 @@
         <ingredient id="tortillas" name="Tortillas" amount="1" />
         <ingredient id="chipotle" name="Chipotle" amount="1 tsp" />
         <ingredient id="avocado" name="Avocado" amount="1" />
-        <step title="Fill the tacos" body="Cook the shrimp with chipotle and serve in warm tortillas with avocado." />
+        <allergen name="@string/search_shellfish" />
+        <step method="@string/search_fry" title="Fill the tacos" body="Cook the shrimp with chipotle and serve in warm tortillas with avocado." />
     </recipe>
     <recipe id="spinach-ricotta-lasagna" name="Spinach &amp; Ricotta Lasagna"
         photo="@drawable/home_spinach_ricotta_lasagna" publishedAt="1798243200000"
@@ -92,7 +94,7 @@
         <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="100 g" />
         <allergen name="@string/home_gluten" />
         <allergen name="@string/home_milk" />
-        <step title="Layer and bake" body="Layer the pasta, ricotta, spinach and tomatoes, then bake until the pasta is tender." />
+        <step method="@string/search_bake" title="Layer and bake" body="Layer the pasta, ricotta, spinach and tomatoes, then bake until the pasta is tender." />
     </recipe>
     <recipe id="berry-yogurt-granola" name="Berry &amp; Yogurt Granola"
         photo="@drawable/home_berry_yogurt_granola" publishedAt="1798156800000"
@@ -104,6 +106,208 @@
         <ingredient id="banana" name="Banana" amount="1" />
         <ingredient id="granola" name="Granola" amount="100 g" />
         <allergen name="@string/home_milk" />
-        <step title="Add the toppings" body="Top the yogurt with sliced banana, berries and granola." />
+        <step method="@string/search_cold" title="Add the toppings" body="Top the yogurt with sliced banana, berries and granola." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1506084868230-bb9d95c24759 -->
+    <recipe id="blueberry-pancakes" name="Blueberry Pancakes"
+        photo="@drawable/home_blueberry_pancakes" publishedAt="1798502400000"
+        minutes="20" servings="2" author="dishly_demo_author"
+        meal="@string/home_breakfast" dish="@string/home_dessert" diet="@string/home_vegetarian"
+        story="Fluffy pancakes topped with fresh blueberries.">
+        <ingredient id="flour" name="Flour" amount="150 g" />
+        <ingredient id="milk" name="Milk" amount="200 ml" />
+        <ingredient id="eggs" name="Eggs" amount="1" />
+        <ingredient id="blueberries" name="Blueberries" amount="100 g" />
+        <ingredient id="butter" name="Butter" amount="15 g" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <allergen name="@string/home_eggs" />
+        <step method="@string/search_cold" title="Make the batter" body="Whisk the egg with milk and flour until smooth." />
+        <step method="@string/search_fry" title="Cook the pancakes" body="Butter a skillet and cook small rounds on both sides until golden. Top with blueberries." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1525351484163-7529414344d8 -->
+    <recipe id="avocado-egg-toast" name="Avocado Egg Toast"
+        photo="@drawable/home_avocado_egg_toast" publishedAt="1798421400000"
+        minutes="10" servings="1" author="dishly_demo_author"
+        meal="@string/home_breakfast" dish="@string/home_sandwich" diet="@string/home_vegetarian"
+        story="Crisp toast with mashed avocado and a fried egg.">
+        <ingredient id="bread" name="Bread" amount="1 slice" />
+        <ingredient id="avocado" name="Avocado" amount="1/2" />
+        <ingredient id="eggs" name="Eggs" amount="1" />
+        <ingredient id="olive-oil" name="Olive oil" amount="1 tsp" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_eggs" />
+        <step method="@string/search_fry" title="Toast and fry" body="Toast the bread in a pan and fry the egg in olive oil until set." />
+        <step method="@string/search_cold" title="Build the toast" body="Mash the avocado on the toast and add the egg." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1512621776951-a57141f2eefd -->
+    <recipe id="avocado-chickpea-salad" name="Avocado Chickpea Salad"
+        photo="@drawable/home_avocado_chickpea_salad" publishedAt="1798340400000"
+        minutes="10" servings="2" author="dishly_demo_author"
+        meal="@string/home_lunch" dish="@string/home_salad" diet="@string/home_vegan"
+        story="A colorful chickpea salad with a lemon tahini dressing.">
+        <ingredient id="avocado" name="Avocado" amount="1" />
+        <ingredient id="chickpeas" name="Chickpeas" amount="200 g" />
+        <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="100 g" />
+        <ingredient id="lettuce" name="Lettuce" amount="1 head" />
+        <ingredient id="tahini" name="Tahini" amount="2 tbsp" />
+        <ingredient id="lemon" name="Lemon" amount="1" />
+        <allergen name="@string/home_sesame" />
+        <step method="@string/search_cold" title="Prepare the salad" body="Drain the cooked chickpeas. Slice the avocado and tomatoes over torn lettuce." />
+        <step method="@string/search_cold" title="Make the dressing" body="Whisk the tahini with lemon juice and a splash of water. Toss with the salad." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1513104890138-7c749659a591 -->
+    <recipe id="three-cheese-pizza" name="Three Cheese Pizza"
+        photo="@drawable/home_three_cheese_pizza" publishedAt="1798259400000"
+        minutes="75" servings="4" author="dishly_demo_author"
+        meal="@string/home_dinner" dish="@string/home_pizza" diet="@string/home_vegetarian"
+        story="A thin crust with a golden trio of cheeses.">
+        <ingredient id="flour" name="Flour" amount="300 g" />
+        <ingredient id="yeast" name="Yeast" amount="5 g" />
+        <ingredient id="olive-oil" name="Olive oil" amount="1 tbsp" />
+        <ingredient id="tomato-sauce" name="Tomato sauce" amount="120 ml" />
+        <ingredient id="mozzarella" name="Mozzarella" amount="150 g" />
+        <ingredient id="ricotta" name="Ricotta" amount="60 g" />
+        <ingredient id="parmesan" name="Parmesan" amount="25 g" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <step method="@string/search_cold" title="Rest the dough" body="Knead the flour, yeast, olive oil and 190 ml warm water. Cover and rest for 45 minutes." />
+        <step method="@string/search_bake" title="Bake the pizza" body="Stretch the dough, spread with sauce and add the cheeses. Bake at 230 C for 15 to 20 minutes until golden." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1568901346375-23c9450c58cd -->
+    <recipe id="classic-cheeseburger" name="Classic Cheeseburger"
+        photo="@drawable/home_classic_cheeseburger" publishedAt="1798178400000"
+        minutes="30" servings="2" author="dishly_demo_author"
+        meal="@string/home_lunch" dish="@string/home_sandwich" diet="@string/home_non_fasting"
+        story="A double beef burger with melted cheddar and crisp vegetables.">
+        <ingredient id="ground-beef" name="Ground beef" amount="300 g" />
+        <ingredient id="burger-buns" name="Burger buns" amount="2" />
+        <ingredient id="cheddar" name="Cheddar" amount="2 slices" />
+        <ingredient id="lettuce" name="Lettuce" amount="2 leaves" />
+        <ingredient id="tomato" name="Tomato" amount="1" />
+        <ingredient id="red-onion" name="Red onion" amount="1/2" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <step method="@string/search_fry" title="Cook the patties" body="Shape four thin patties and cook thoroughly in a hot pan. Melt cheddar over the top patties." />
+        <step method="@string/search_cold" title="Assemble the burgers" body="Layer sliced tomato, lettuce, onion and two patties in each bun." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1476224203421-9ac39bcb3327 -->
+    <recipe id="garlic-chicken-toast" name="Garlic Chicken Toast"
+        photo="@drawable/home_garlic_chicken_toast" publishedAt="1798097400000"
+        minutes="25" servings="2" author="dishly_demo_author"
+        meal="@string/home_lunch" dish="@string/home_sandwich" diet="@string/home_non_fasting"
+        story="Garlic butter toast with chicken and Parmesan.">
+        <ingredient id="boneless-chicken-breast" name="Boneless chicken breast" amount="250 g" />
+        <ingredient id="bread" name="Bread" amount="4 slices" />
+        <ingredient id="garlic" name="Garlic" amount="2 cloves" />
+        <ingredient id="butter" name="Butter" amount="20 g" />
+        <ingredient id="parmesan" name="Parmesan" amount="25 g" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <step method="@string/search_fry" title="Cook the chicken" body="Slice the chicken and cook thoroughly in half the butter with minced garlic." />
+        <step method="@string/search_bake" title="Toast the bread" body="Spread the remaining butter on the bread. Add chicken and Parmesan and bake at 200 C until golden." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1578985545062-69928b1d9587 -->
+    <recipe id="chocolate-layer-cake" name="Chocolate Layer Cake"
+        photo="@drawable/home_chocolate_layer_cake" publishedAt="1798016400000"
+        minutes="120" servings="8" author="dishly_demo_author"
+        meal="@string/home_snack" dish="@string/home_dessert" diet="@string/home_vegetarian"
+        story="Chocolate sponge layers with a glossy ganache.">
+        <ingredient id="flour" name="Flour" amount="200 g" />
+        <ingredient id="cocoa" name="Cocoa" amount="50 g" />
+        <ingredient id="sugar" name="Sugar" amount="150 g" />
+        <ingredient id="eggs" name="Eggs" amount="3" />
+        <ingredient id="milk" name="Milk" amount="180 ml" />
+        <ingredient id="butter" name="Butter" amount="120 g" />
+        <ingredient id="baking-powder" name="Baking powder" amount="2 tsp" />
+        <ingredient id="dark-chocolate" name="Dark chocolate" amount="200 g" />
+        <ingredient id="cream" name="Cream" amount="150 ml" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_milk" />
+        <allergen name="@string/home_eggs" />
+        <step method="@string/search_bake" title="Bake two layers" body="Beat butter with sugar and eggs. Fold in flour, baking powder, cocoa and milk. Divide between two pans and bake at 180 C for 25 minutes. Cool completely." />
+        <step method="@string/search_simmer" title="Prepare the ganache" body="Heat the cream just to a simmer and pour over chopped chocolate. Stir until smooth, cool until thick and spread between and over the layers." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1547592180-85f173990554 -->
+    <recipe id="roasted-tomato-quinoa" name="Roasted Tomato Quinoa"
+        photo="@drawable/home_roasted_tomato_quinoa" publishedAt="1797935400000"
+        minutes="60" servings="2" author="dishly_demo_author"
+        meal="@string/home_dinner" dish="@string/home_vegetable" diet="@string/home_vegan"
+        story="Slow roasted cherry tomatoes over quinoa and green beans.">
+        <ingredient id="quinoa" name="Quinoa" amount="150 g" />
+        <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="200 g" />
+        <ingredient id="green-beans" name="Green beans" amount="150 g" />
+        <ingredient id="olive-oil" name="Olive oil" amount="1 tbsp" />
+        <ingredient id="tamari" name="Tamari" amount="1 tbsp" />
+        <allergen name="@string/home_soy" />
+        <step method="@string/search_bake" title="Roast the tomatoes" body="Halve the tomatoes, drizzle with oil and roast at 160 C for 45 minutes." />
+        <step method="@string/search_boil" title="Cook the quinoa" body="Meanwhile simmer rinsed quinoa in 300 ml water for 15 minutes. Boil the beans until tender, then combine with tomatoes, quinoa and tamari." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1550547660-d9450f859349 -->
+    <recipe id="avocado-beef-burger" name="Avocado Beef Burger"
+        photo="@drawable/home_avocado_beef_burger" publishedAt="1797854400000"
+        minutes="35" servings="2" author="dishly_demo_author"
+        meal="@string/home_dinner" dish="@string/home_sandwich" diet="@string/home_non_fasting"
+        story="A sesame bun filled with beef and lemon avocado spread.">
+        <ingredient id="ground-beef" name="Ground beef" amount="300 g" />
+        <ingredient id="sesame-buns" name="Sesame buns" amount="2" />
+        <ingredient id="avocado" name="Avocado" amount="1" />
+        <ingredient id="lettuce" name="Lettuce" amount="2 leaves" />
+        <ingredient id="red-onion" name="Red onion" amount="1/2" />
+        <ingredient id="lemon" name="Lemon" amount="1/2" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/home_sesame" />
+        <step method="@string/search_fry" title="Sear the beef" body="Form two patties and cook thoroughly in a hot skillet. Toast the cut sides of the buns." />
+        <step method="@string/search_cold" title="Finish the burgers" body="Mash avocado with lemon juice. Spread on the buns and layer with lettuce, patties and onion." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1563379926898-05f4575a45d8 -->
+    <recipe id="garlic-shrimp-pasta" name="Garlic Shrimp Pasta"
+        photo="@drawable/home_garlic_shrimp_pasta" publishedAt="1797773400000"
+        minutes="20" servings="2" author="dishly_demo_author"
+        meal="@string/home_dinner" dish="@string/home_pasta" diet="@string/home_pescatarian"
+        story="Spaghetti tossed with garlic shrimp and burst tomatoes.">
+        <ingredient id="pasta" name="Pasta" amount="180 g" />
+        <ingredient id="shrimp" name="Shrimp" amount="200 g" />
+        <ingredient id="cherry-tomatoes" name="Cherry tomatoes" amount="150 g" />
+        <ingredient id="garlic" name="Garlic" amount="2 cloves" />
+        <ingredient id="olive-oil" name="Olive oil" amount="1 tbsp" />
+        <allergen name="@string/home_gluten" />
+        <allergen name="@string/search_shellfish" />
+        <step method="@string/search_boil" title="Boil the pasta" body="Cook the pasta until al dente and reserve a little cooking water before draining." />
+        <step method="@string/search_fry" title="Toss the shrimp" body="Saute garlic and tomatoes in oil, then add shrimp and cook until opaque. Toss with pasta and a splash of cooking water." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1546069901-ba9599a7e63c -->
+    <recipe id="sesame-salmon-bowl" name="Sesame Salmon Bowl"
+        photo="@drawable/home_sesame_salmon_bowl" publishedAt="1797692400000"
+        minutes="40" servings="2" author="dishly_demo_author"
+        meal="@string/home_lunch" dish="@string/home_fish" diet="@string/home_pescatarian"
+        story="Golden salmon cubes with rice and crisp cucumber.">
+        <ingredient id="salmon" name="Salmon" amount="250 g" />
+        <ingredient id="rice" name="Rice" amount="150 g" />
+        <ingredient id="cucumber" name="Cucumber" amount="1" />
+        <ingredient id="corn" name="Corn" amount="80 g" />
+        <ingredient id="tamari" name="Tamari" amount="1 tbsp" />
+        <ingredient id="sesame-seeds" name="Sesame seeds" amount="1 tbsp" />
+        <allergen name="@string/home_fish" />
+        <allergen name="@string/home_sesame" />
+        <allergen name="@string/home_soy" />
+        <step method="@string/search_boil" title="Steam the rice" body="Simmer the rice in water until tender. Divide between two bowls." />
+        <step method="@string/search_fry" title="Cook the salmon" body="Cube the salmon and pan fry until cooked through. Toss with tamari and add to the rice with cucumber, corn and sesame seeds." />
+    </recipe>
+    <!-- https://images.unsplash.com/photo-1540189549336-e6e99c3679fe -->
+    <recipe id="walnut-olive-salad" name="Walnut Olive Salad"
+        photo="@drawable/home_walnut_olive_salad" publishedAt="1797611400000"
+        minutes="5" servings="1" author="dishly_demo_author"
+        meal="@string/home_snack" dish="@string/home_salad" diet="@string/home_vegan"
+        story="A quick mixed salad with olives, walnuts and lemon.">
+        <ingredient id="lettuce" name="Lettuce" amount="1/2 head" />
+        <ingredient id="olives" name="Olives" amount="50 g" />
+        <ingredient id="walnuts" name="Walnuts" amount="30 g" />
+        <ingredient id="red-onion" name="Red onion" amount="1/4" />
+        <ingredient id="olive-oil" name="Olive oil" amount="1 tbsp" />
+        <ingredient id="lemon" name="Lemon" amount="1/2" />
+        <allergen name="@string/home_nuts" />
+        <step method="@string/search_cold" title="Prepare the greens" body="Wash and tear the lettuce. Slice the onion and halve the olives." />
+        <step method="@string/search_cold" title="Dress and serve" body="Toss with olive oil and lemon juice. Scatter chopped walnuts on top." />
     </recipe>
 </recipes>

@@ -1,0 +1,48 @@
+<resources>
+    <string name="search_hint">Search recipes by name</string>
+    <string name="search_filters">Filters</string>
+    <string name="search_reset">Reset</string>
+    <string name="search_clear">Clear all</string>
+    <string name="search_count">Results (%1$d)</string>
+    <string name="search_apply">Show results (%1$d)</string>
+    <string name="search_meal">Meal</string>
+    <string name="search_dish">Dish type</string>
+    <string name="search_diet">Diet</string>
+    <string name="search_method">Preparation</string>
+    <string name="search_allergen">Exclude allergens</string>
+    <string name="search_unknown">Recipes without allergen details are excluded when this filter is active.</string>
+    <string name="search_without">Without %1$s</string>
+    <string name="search_time">Total time</string>
+    <string name="search_min">From</string>
+    <string name="search_max">To</string>
+    <string name="search_from">From %1$d %2$s</string>
+    <string name="search_to">Up to %1$d %2$s</string>
+    <string name="search_range">Minimum time must not exceed maximum time.</string>
+    <string name="search_available">Only recipes I have ingredients for</string>
+    <string name="search_pantry">Uses ingredients saved on the home screen (%1$d).</string>
+    <string name="search_empty">No matching recipes</string>
+    <string name="search_suggest">Try a different name or remove a filter.</string>
+    <string name="search_sort">Sort results</string>
+    <string name="search_fry">Pan frying</string>
+    <string name="search_simmer">Simmering</string>
+    <string name="search_bake">Baking</string>
+    <string name="search_boil">Boiling</string>
+    <string name="search_cold">No cooking</string>
+    <string name="search_shellfish">Crustaceans</string>
+    <string name="search_meta">%1$s · %2$s · %3$s</string>
+    <string name="search_details">%1$s  ·  %2$s</string>
+    <string name="search_close">Close filters</string>
+    <string name="search_remove">Remove %1$s</string>
+    <string name="search_catalog_error">Catalog unavailable. Showing options from recipes.</string>
+    <string-array name="search_sort_options">
+        <item>Relevance</item>
+        <item>Top rated</item>
+        <item>Newest</item>
+        <item>Shortest time</item>
+        <item>Name A–Z</item>
+    </string-array>
+    <string-array name="search_units">
+        <item>min</item>
+        <item>h</item>
+    </string-array>
+</resources>
