@@ -40,7 +40,8 @@ import com.dishly.ui.recipe.RecipeFragment;
 public class MainActivity extends AppCompatActivity {
     private CategoryAlerts categoryAlerts;
 
-    @Override protected void onNewIntent(Intent intent) {
+    @Override
+    protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         categoryAlerts.openNotification();
@@ -101,9 +102,16 @@ public class MainActivity extends AppCompatActivity {
             boolean review = route == Destination.REVIEW;
             boolean switchRequests = current instanceof RequestsFragment && target == RequestsFragment.class
                     && current.requireArguments().getBoolean("review") != review;
-            if (!target.isInstance(current) || switchRequests) {
+            boolean switchProfile = current instanceof ProfileFragment && target == ProfileFragment.class
+                    && current.requireArguments().containsKey("authorName") != (route == Destination.AUTHOR);
+            if (!target.isInstance(current) || switchRequests || switchProfile) {
                 Bundle args = new Bundle();
-                if (target == RequestsFragment.class) args.putBoolean("review", review);
+                if (route == Destination.AUTHOR && target == ProfileFragment.class) {
+                    args.putString("authorId", navigation.authorId);
+                    args.putString("authorName", navigation.authorName);
+                }
+                if (target == RequestsFragment.class)
+                    args.putBoolean("review", review);
                 if (target == RecipeFragment.class)
                     args.putString("recipeId", navigation.recipeId);
                 manager.beginTransaction().setReorderingAllowed(true)
@@ -125,8 +133,9 @@ public class MainActivity extends AppCompatActivity {
             case VERIFY:
                 return EmailVerificationFragment.class;
             case SIGNED_IN:
-                if (route == Destination.SEARCH) return SearchFragment.class;
-                if (route == Destination.ACCOUNT)
+                if (route == Destination.SEARCH)
+                    return SearchFragment.class;
+                if (route == Destination.ACCOUNT || route == Destination.AUTHOR)
                     return ProfileFragment.class;
                 if (route == Destination.MODERATION)
                     return ManageReportsFragment.class;

@@ -2,6 +2,7 @@
     <string name="splash_get_started">Započni</string>
     <string name="splash_login_prompt">Već imaš nalog? 
         
+        
         <u>Prijavi se</u></string>
     <string name="registration_title">Registracija</string>
     <string name="login_title">Prijava</string>
@@ -13,6 +14,7 @@
     <string name="auth_login">Prijavi se</string>
     <string name="auth_logout">Odjavi se</string>
     <string name="auth_signup_prompt">Nemaš nalog? 
+        
         <u>Registruj se</u></string>
     <string name="auth_invalid_name">Unesi 3–30 znakova: engleska slova, cifre, tačke ili donje crte. Imena koja počinju i završavaju se sa __ su rezervisana.</string>
     <string name="auth_invalid_email">Unesi ispravnu imejl adresu.</string>
@@ -37,6 +39,7 @@
     <string name="auth_continue">Nastavi</string>
     <string name="profile_edit">Izmeni profil</string>
     <string name="profile_change_photo">Promeni sliku</string>
+    <string name="profile_remove_photo">Ukloni sliku</string>
     <string name="profile_photo_error">Učitavanje slike nije uspelo. Izaberite drugu sliku.</string>
     <string name="profile_location">Lokacija</string>
     <string name="profile_bio">Biografija</string>
@@ -55,6 +58,11 @@
     <string name="profile_no_bio">Biografija nije uneta</string>
     <string name="profile_error">Učitavanje profila nije uspelo.</string>
     <string name="profile_mine">Moji recepti</string>
+    <string name="favorite_error">Sinhronizacija omiljenih nije uspela. Pokušaj ponovo.</string>
+    <string name="profile_author_recipes">Recepti autora %1$s</string>
+    <string name="profile_author_empty">Nema objavljenih recepata.</string>
+    <string name="profile_recipes_empty">Još nemaš objavljenih recepata.</string>
+    <string name="profile_recipes_error">Neke recepte nije moguće učitati.</string>
     <string name="profile_favorites">Omiljeni</string>
     <string name="profile_new_recipe">Novi recept</string>
     <plurals name="profile_recipe_count">

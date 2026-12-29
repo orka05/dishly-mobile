@@ -49,6 +49,10 @@ public final class AuthViewModel extends ViewModel {
         return notice;
     }
 
+    public String userId() {
+        return repository.userId();
+    }
+
     public String username() {
         return username;
     }
@@ -76,7 +80,8 @@ public final class AuthViewModel extends ViewModel {
 
     public void open(boolean register) {
         if (!busy) {
-            if (register && !validEmail(draftEmail.trim())) draftEmail = "";
+            if (register && !validEmail(draftEmail.trim()))
+                draftEmail = "";
             show(register ? Screen.REGISTER : Screen.LOGIN, 0);
         }
     }
@@ -176,7 +181,8 @@ public final class AuthViewModel extends ViewModel {
                     show(Screen.VERIFY, 0);
                     break;
                 case READY:
-                    show(Screen.SIGNED_IN, 0);
+                    AppDependencies.loadRecipes(() -> show(Screen.SIGNED_IN, 0),
+                            () -> show(Screen.RETRY, R.string.auth_failed));
                     break;
             }
         });

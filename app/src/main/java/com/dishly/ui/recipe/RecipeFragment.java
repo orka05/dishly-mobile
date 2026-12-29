@@ -79,6 +79,14 @@ public final class RecipeFragment extends Fragment {
         draft = new ViewModelProvider(this).get(RecipeViewModel.class);
         NavigationViewModel navigation = new ViewModelProvider(requireActivity()).get(NavigationViewModel.class);
         page = new RecipePage(requireContext(), navigation::back, navigation::openAccount, draft);
+        page.authorLink.setOnClickListener(button -> {
+            boolean mine = draft.recipe.authorId == null ? draft.recipe.author.equalsIgnoreCase(auth.username())
+                    : draft.recipe.authorId.equals(auth.userId());
+            if (mine)
+                navigation.openAccount();
+            else
+                navigation.openAuthor(draft.recipe.authorId, draft.recipe.author);
+        });
         reportMenu(page.reportCover, R.string.report_photo, Type.RECIPE_PHOTO);
         reportMenu(page.reportRecipe, R.string.report_recipe, Type.RECIPE);
         LinearLayout rating = page.card(page.body);
@@ -158,7 +166,8 @@ public final class RecipeFragment extends Fragment {
         });
         draft.avatarChanged.observe(getViewLifecycleOwner(), uid -> {
             for (Map.Entry<ImageView, RecipeComment> entry : portraits.entrySet())
-                if (uid.equals(entry.getValue().uid)) bindAvatar(entry.getKey(), entry.getValue());
+                if (uid.equals(entry.getValue().uid))
+                    bindAvatar(entry.getKey(), entry.getValue());
         });
         draft.ratings.observe(getViewLifecycleOwner(), summary -> {
             if (summary == null) {
@@ -179,6 +188,11 @@ public final class RecipeFragment extends Fragment {
             }
             comments = rows;
             render();
+        });
+        draft.favorite.observe(getViewLifecycleOwner(), selected -> {
+            page.heart.setEnabled(selected != null);
+            page.heart.setSelected(Boolean.TRUE.equals(selected));
+            page.heart.setImageResource(page.heart.isSelected() ? R.drawable.recipe_heart_filled : R.drawable.recipe_heart);
         });
         draft.error.observe(getViewLifecycleOwner(), error -> {
             if (error == null)
@@ -238,7 +252,8 @@ public final class RecipeFragment extends Fragment {
         anchor.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(requireContext(), v);
             menu.getMenu().add(label).setOnMenuItemClickListener(item -> {
-                ReportBottomSheet.open(getChildFragmentManager(), new Target(draft.recipe.id, type, "", "", draft.recipe.name, null));
+                ReportBottomSheet.open(getChildFragmentManager(),
+                        new Target(draft.recipe.id, type, "", "", draft.recipe.name, null));
                 return true;
             });
             menu.show();
@@ -249,10 +264,11 @@ public final class RecipeFragment extends Fragment {
         byte[] photo = draft.avatars.get(doc.uid);
         image.setVisibility(photo == null ? View.GONE : View.VISIBLE);
         image.setContentDescription(doc.author);
-        if (photo == null) return;
+        if (photo == null)
+            return;
         Glide.with(this).load(photo).circleCrop().into(image);
-        image.setOnClickListener(v -> preview(photo, doc.own ? null :
-                new Target(draft.recipe.id, Type.PROFILE_PHOTO, doc.uid, "", doc.author, photo)));
+        image.setOnClickListener(v -> preview(photo,
+                doc.own ? null : new Target(draft.recipe.id, Type.PROFILE_PHOTO, doc.uid, "", doc.author, photo)));
     }
 
     private void preview(byte[] bytes, Target target) {
@@ -305,8 +321,8 @@ public final class RecipeFragment extends Fragment {
             page.action(actions, "Reply", () -> compose(doc, false, card));
             if (!doc.own) {
                 page.space(actions);
-                page.action(actions, getString(R.string.report_comment), () ->
-                        ReportBottomSheet.open(getChildFragmentManager(),
+                page.action(actions, getString(R.string.report_comment),
+                        () -> ReportBottomSheet.open(getChildFragmentManager(),
                                 new Target(draft.recipe.id, Type.COMMENT, doc.uid, doc.id, doc.text, null)));
             } else {
                 page.space(actions);
@@ -358,8 +374,8 @@ public final class RecipeFragment extends Fragment {
                     refresh();
                 }
             } else {
-                preview(bytes, doc.own ? null :
-                        new Target(draft.recipe.id, Type.COMMENT_PHOTO, doc.uid, doc.id, doc.author, bytes));
+                preview(bytes, doc.own ? null
+                        : new Target(draft.recipe.id, Type.COMMENT_PHOTO, doc.uid, doc.id, doc.author, bytes));
             }
         });
     }
