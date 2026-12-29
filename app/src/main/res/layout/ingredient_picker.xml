@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp"
+    android:orientation="vertical">
+    <EditText android:importantForAutofill="no" android:id="@+id/ingredient_query" style="@style/HomeText"
+        android:layout_width="match_parent" android:minHeight="48dp" android:padding="10dp"
+        android:drawableStart="@drawable/search_glass" android:drawablePadding="8dp"
+        android:background="@drawable/report_field" android:textColorHint="@color/home_muted"
+        android:inputType="text" android:singleLine="true" android:imeOptions="actionDone"
+        android:hint="@string/search_ingredient_hint" />
+    <TextView android:id="@+id/ingredient_count" android:layout_marginTop="8dp"
+        android:layout_marginBottom="4dp" android:accessibilityLiveRegion="polite"
+        android:textSize="13sp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <ScrollView android:id="@+id/ingredient_scroll"
+        android:layout_width="match_parent" android:layout_height="300dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/ingredient_empty" android:text="@string/search_ingredient_empty"
+                android:paddingTop="12dp" android:visibility="gone"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/ingredient_choices" android:orientation="vertical"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -16,6 +16,7 @@ import java.util.function.ToDoubleFunction;
 
 public final class RecipeSearch {
     public enum Sort { RELEVANCE, RATING, NEWEST, TIME, NAME }
+    public enum Source { OFF, MANUAL, PANTRY }
     public enum Category { MEAL, DISH, DIET, METHOD, ALLERGEN }
 
     public String query = "";
@@ -25,7 +26,10 @@ public final class RecipeSearch {
     public static final class Filters {
         public final EnumMap<Category, Set<String>> selected = new EnumMap<>(Category.class);
         public Integer min, max;
-        public boolean minHours, maxHours, available;
+        public boolean minHours, maxHours;
+        public Source source = Source.OFF;
+        public final Set<String> manual = new LinkedHashSet<>();
+        public int maxMissing;
 
         public Filters() {
             for (Category category : Category.values()) selected.put(category, new LinkedHashSet<>());
@@ -39,17 +43,30 @@ public final class RecipeSearch {
             max = source.max;
             minHours = source.minHours;
             maxHours = source.maxHours;
-            available = source.available;
+            this.source = source.source;
+            manual.addAll(source.manual);
+            maxMissing = source.maxMissing;
         }
 
         private long lower() { return min == null ? 0 : min * (minHours ? 60L : 1L); }
         private long upper() { return max == null ? Long.MAX_VALUE : max * (maxHours ? 60L : 1L); }
 
-        public boolean valid() { return lower() <= upper(); }
+        public boolean valid() { return lower() <= upper() && maxMissing >= 0; }
+
+        public List<String> missing(HomeRecipe recipe, Set<String> pantry) {
+            if (source == Source.OFF) return Collections.emptyList();
+            Set<String> available = source == Source.MANUAL ? manual : pantry;
+            List<String> names = new ArrayList<>();
+            recipe.ingredients.forEach((id, name) -> {
+                if (!available.contains(id)) names.add(name);
+            });
+            return names;
+        }
 
         private boolean matches(HomeRecipe recipe, Set<String> pantry) {
             if (recipe.minutes < lower() || recipe.minutes > upper()
-                    || (available && !HomeFeed.canPrepare(recipe, pantry))) return false;
+                    || (source != Source.OFF && (recipe.ingredients.isEmpty()
+                    || missing(recipe, pantry).size() > maxMissing))) return false;
             for (Category category : Category.values()) {
                 Set<String> choices = selected.get(category);
                 if (choices.isEmpty()) continue;
@@ -76,6 +93,10 @@ public final class RecipeSearch {
 
     private static String normalized(String text) {
         return CatalogItem.normalize(text).toLowerCase(Locale.ROOT);
+    }
+
+    public static boolean ingredientMatches(String name, String query) {
+        return normalized(name).contains(normalized(query));
     }
 
     // The feed supplies visible recipes in newest-first order, also used to break ties.

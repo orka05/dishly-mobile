@@ -26,6 +26,7 @@ import com.dishly.domain.service.HomeFeed;
 import com.dishly.domain.service.RecipeSearch;
 import com.dishly.domain.service.RecipeSearch.Category;
 import com.dishly.domain.service.RecipeSearch.Filters;
+import com.dishly.domain.service.RecipeSearch.Source;
 import com.dishly.ui.NavigationViewModel;
 import com.google.android.material.chip.Chip;
 
@@ -152,7 +153,14 @@ public final class SearchFragment extends Fragment {
                 () -> f.min = null);
         if (f.max != null) tag(tags, getString(R.string.search_to, f.max, units[f.maxHours ? 1 : 0]),
                 () -> f.max = null);
-        if (f.available) tag(tags, getString(R.string.search_available), () -> f.available = false);
+        if (f.source != Source.OFF) {
+            String source = getString(f.source == Source.MANUAL ? R.string.search_manual : R.string.search_pantry);
+            tag(tags, getString(R.string.search_ingredient_tag, source, f.maxMissing), () -> {
+                f.source = Source.OFF;
+                f.manual.clear();
+                f.maxMissing = 0;
+            });
+        }
         int count = tags.getChildCount();
         TextView button = root.findViewById(R.id.search_filters);
         button.setText(count == 0 ? "" : " " + count);
@@ -224,6 +232,16 @@ public final class SearchFragment extends Fragment {
                 ? getString(R.string.home_allergens_unknown) : TextUtils.join(", ", recipe.allergens)));
         text(card, R.id.search_details, getString(R.string.search_details,
                 getString(R.string.home_minutes, recipe.minutes), getString(R.string.home_servings, recipe.servings)));
+        TextView status = card.findViewById(R.id.search_status);
+        boolean checkIngredients = search.filters.source != Source.OFF;
+        status.setVisibility(checkIngredients ? View.VISIBLE : View.GONE);
+        if (checkIngredients) {
+            List<String> missing = search.filters.missing(recipe, model.pantry);
+            status.setText(missing.isEmpty() ? getString(R.string.search_ready)
+                    : getString(R.string.search_missing, missing.size(), TextUtils.join(", ", missing)));
+            status.setTextColor(requireContext().getColor(missing.isEmpty()
+                    ? R.color.search_ready : R.color.profile_accent));
+        }
         double rating = model.rating(recipe);
         text(card, R.id.home_score, rating == 0 ? getString(R.string.home_no_ratings)
                 : String.format(Locale.getDefault(), "★ %.1f", rating));

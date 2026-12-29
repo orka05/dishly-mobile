@@ -5,7 +5,8 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.view.View;
-import android.widget.CheckBox;
+import android.text.TextUtils;
+import androidx.appcompat.app.AlertDialog;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -18,12 +19,15 @@ import com.dishly.domain.repository.Subscription;
 import com.dishly.domain.service.RecipeSearch;
 import com.dishly.domain.service.RecipeSearch.Category;
 import com.dishly.domain.service.RecipeSearch.Filters;
+import com.dishly.domain.service.RecipeSearch.Source;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -38,7 +42,9 @@ final class SearchFiltersSheet extends BottomSheetDialog {
     private final HomeViewModel model;
     private final ToIntFunction<Filters> count;
     private final TextView apply;
-    private final CheckBox available;
+    private final ChipGroup sourceGroup;
+    private AlertDialog picker;
+    private int largestRecipe;
     private final EditText min, max;
     private final Spinner minUnit, maxUnit;
     private Filters draft;
@@ -71,13 +77,16 @@ final class SearchFiltersSheet extends BottomSheetDialog {
         content = getLayoutInflater().inflate(R.layout.search_sheet, null);
         setContentView(content);
         apply = content.findViewById(R.id.search_apply);
-        available = content.findViewById(R.id.search_available);
+        sourceGroup = content.findViewById(R.id.search_source);
+        for (HomeRecipe recipe : model.recipes())
+            largestRecipe = Math.max(largestRecipe, recipe.ingredients.size());
         min = content.findViewById(R.id.search_min);
         max = content.findViewById(R.id.search_max);
         minUnit = content.findViewById(R.id.search_min_unit);
         maxUnit = content.findViewById(R.id.search_max_unit);
-        ((TextView) content.findViewById(R.id.search_pantry))
-                .setText(context.getString(R.string.search_pantry, model.pantry.size()));
+        content.findViewById(R.id.search_choose).setOnClickListener(v -> chooseIngredients());
+        content.findViewById(R.id.search_less).setOnClickListener(v -> changeLimit(-1));
+        content.findViewById(R.id.search_more).setOnClickListener(v -> changeLimit(1));
         content.findViewById(R.id.search_close).setOnClickListener(v -> dismiss());
         content.findViewById(R.id.search_reset).setOnClickListener(v -> populate(new Filters()));
         apply.setOnClickListener(v -> {
@@ -85,7 +94,13 @@ final class SearchFiltersSheet extends BottomSheetDialog {
             dismiss();
         });
         populate(new Filters(filters));
-        available.setOnCheckedChangeListener((button, checked) -> updateCount());
+        sourceGroup.setOnCheckedStateChangeListener((group, checked) -> {
+            int id = group.getCheckedChipId();
+            draft.source = id == R.id.search_manual ? Source.MANUAL
+                    : id == R.id.search_pantry ? Source.PANTRY : Source.OFF;
+            showIngredients();
+            updateCount();
+        });
         SearchFragment.watch(min, this::updateCount);
         SearchFragment.watch(max, this::updateCount);
         SearchFragment.select(minUnit, index -> updateCount());
@@ -108,6 +123,7 @@ final class SearchFiltersSheet extends BottomSheetDialog {
     }
 
     @Override protected void onStop() {
+        if (picker != null) picker.dismiss();
         if (subscription != null) subscription.remove();
         super.onStop();
     }
@@ -118,13 +134,59 @@ final class SearchFiltersSheet extends BottomSheetDialog {
         String lo = filters.min == null ? "" : filters.min.toString();
         String hi = filters.max == null ? "" : filters.max.toString();
         boolean loHours = filters.minHours, hiHours = filters.maxHours;
-        available.setChecked(filters.available);
+        sourceGroup.check(filters.source == Source.MANUAL ? R.id.search_manual
+                : filters.source == Source.PANTRY ? R.id.search_pantry : R.id.search_any);
+        showIngredients();
         min.setText(lo);
         max.setText(hi);
         minUnit.setSelection(loHours ? 1 : 0);
         maxUnit.setSelection(hiHours ? 1 : 0);
         options();
         updateCount();
+    }
+
+    private void chooseIngredients() {
+        boolean pantry = draft.source == Source.PANTRY;
+        Set<String> selection = new LinkedHashSet<>(pantry ? model.pantry : draft.manual);
+        picker = IngredientPicker.create(getContext(), model.ingredients, selection, pantry, () -> {
+            if (pantry) {
+                model.setIngredients(selection);
+                model.select(model.section);
+            } else {
+                draft.manual.clear();
+                draft.manual.addAll(selection);
+            }
+            showIngredients();
+            updateCount();
+        });
+        picker.show();
+    }
+
+    private void changeLimit(int delta) {
+        draft.maxMissing = Math.max(0, Math.min(largestRecipe, draft.maxMissing + delta));
+        showIngredients();
+        updateCount();
+    }
+
+    private void showIngredients() {
+        boolean enabled = draft.source != Source.OFF;
+        content.findViewById(R.id.search_inventory).setVisibility(enabled ? View.VISIBLE : View.GONE);
+        if (!enabled) return;
+        boolean pantry = draft.source == Source.PANTRY;
+        List<String> names = new ArrayList<>();
+        for (String id : pantry ? model.pantry : draft.manual) {
+            String name = model.ingredients.get(id);
+            if (name != null) names.add(name);
+        }
+        Collections.sort(names);
+        TextView selected = content.findViewById(R.id.search_selected);
+        selected.setText(names.isEmpty() ? getContext().getString(R.string.search_none)
+                : TextUtils.join(", ", names));
+        ((TextView) content.findViewById(R.id.search_choose))
+                .setText(pantry ? R.string.search_edit : R.string.search_choose);
+        ((TextView) content.findViewById(R.id.search_limit)).setText(String.valueOf(draft.maxMissing));
+        content.findViewById(R.id.search_less).setEnabled(draft.maxMissing > 0);
+        content.findViewById(R.id.search_more).setEnabled(draft.maxMissing < largestRecipe);
     }
 
     private void options() {
@@ -165,7 +227,6 @@ final class SearchFiltersSheet extends BottomSheetDialog {
     }
 
     void updateCount() {
-        draft.available = available.isChecked();
         draft.min = min.length() == 0 ? null : Integer.valueOf(min.getText().toString());
         draft.max = max.length() == 0 ? null : Integer.valueOf(max.getText().toString());
         draft.minHours = minUnit.getSelectedItemPosition() == 1;
