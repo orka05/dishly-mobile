@@ -10,11 +10,22 @@ import java.util.Set;
 
 public interface HomeRepository {
     List<HomeRecipe> recipes();
+
     Subscription ratings(String recipeId, Callback<RatingSummary> callback);
+
     RatingSummary initialRatings(String recipeId);
+
     Map<String, Long> history(Section section);
+
+    Subscription observePantry(Callback<Void> callback);
+
     void record(Section section, String recipeId);
-    void setPlanned(String recipeId, boolean planned);
+
+    Subscription favorites(Callback<Set<String>> callback);
+
+    void setFavorite(String recipeId, boolean selected, Callback<Void> callback);
+
     Set<String> ingredients();
+
     void setIngredients(Set<String> ids);
 }

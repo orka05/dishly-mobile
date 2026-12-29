@@ -15,17 +15,17 @@ public final class RecipePage {
     final ScrollView scroll;
     final LinearLayout body;
     final FrameLayout cover;
+    final ImageView heart;
     final TextView unavailable;
-    final TextView average, reportCover, reportRecipe;
+    final TextView average, reportCover, reportRecipe, authorLink;
     private final Context context;
 
     public static HomeRecipe find(Context context, String id) {
-        return com.dishly.data.local.WebRecipes.read(context.getResources()).stream()
-                .filter(recipe -> recipe.id.equals(id)).findFirst().orElseThrow(IllegalArgumentException::new);
+        return com.dishly.AppDependencies.findRecipe(context, id);
     }
 
-    public static int coverPhoto(HomeRecipe recipe) {
-        return recipe.photo == R.drawable.home_chicken ? R.drawable.recipe_chicken : recipe.photo;
+    public static Object coverPhoto(HomeRecipe recipe) {
+        return recipe.photo;
     }
 
     public static View preview(Context context, String id) {
@@ -74,7 +74,14 @@ public final class RecipePage {
         text(title, recipe.name, 34, INK, true)
                 .setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         reportRecipe = more(title, R.string.report_recipe);
-        text(body, context.getString(R.string.home_chef, recipe.author), 14, MUTED, false);
+        authorLink = text(body, context.getString(R.string.home_chef, recipe.author), 14,
+                model == null ? MUTED : ORANGE, model != null);
+        if (model != null) {
+            authorLink.setPaintFlags(authorLink.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+            authorLink.setMinHeight(dp(48));
+            authorLink.setGravity(Gravity.CENTER_VERTICAL);
+            authorLink.setFocusable(true);
+        }
         LinearLayout stats = row(body);
         icon(stats, R.drawable.recipe_star, 17, 17);
         average = text(stats, "...", 14, MUTED, false);
@@ -85,7 +92,8 @@ public final class RecipePage {
         icon(stats, R.drawable.recipe_people, 17, 17);
         String servings = context.getString(R.string.home_servings, recipe.servings);
         text(stats, servings, 14, MUTED, false);
-        text(body, android.text.TextUtils.join(" · ", new String[]{recipe.meal, recipe.dish, recipe.diet}), 14, MUTED, false);
+        text(body, android.text.TextUtils.join(" · ", new String[] { recipe.meal, recipe.dish, recipe.diet }), 14,
+                MUTED, false);
         String allergens = recipe.allergens.isEmpty() ? context.getString(R.string.home_allergens_unknown)
                 : android.text.TextUtils.join(", ", recipe.allergens);
         text(body, context.getString(R.string.home_allergens, allergens), 14, MUTED, false);
@@ -112,17 +120,13 @@ public final class RecipePage {
         icon(pot, R.drawable.recipe_cook, 18, 18);
         icon(pot, R.drawable.recipe_pot, 20, 20);
         text(start, context.getString(R.string.home_start), 16, 0xffffffff, true);
-        ImageView heart = icon(controls, R.drawable.recipe_heart, 48, 48);
+        heart = icon(controls, R.drawable.recipe_heart, 48, 48);
         heart.setBackground(box(0xfffffdfa));
         heart.setPadding(dp(12), dp(12), dp(12), dp(12));
         heart.setContentDescription(context.getString(R.string.profile_favorites));
-        heart.setSelected(model != null && model.favorite());
-        heart.setBackground(box(heart.isSelected() ? 0xffffd6bc : 0xfffffdfa));
-        heart.setOnClickListener(v -> {
-            v.setSelected(!v.isSelected());
-            model.setFavorite(v.isSelected());
-            v.setBackground(box(v.isSelected() ? 0xffffd6bc : 0xfffffdfa));
-        });
+        heart.setEnabled(false);
+        if (model != null)
+            heart.setOnClickListener(v -> model.setFavorite(!v.isSelected()));
         LinearLayout ingredients = card(body);
         LinearLayout heading = row(ingredients);
         text(heading, context.getString(R.string.home_ingredients), 24, INK, true);

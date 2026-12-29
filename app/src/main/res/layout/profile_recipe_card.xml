@@ -1,0 +1,66 @@
+<com.google.android.material.card.MaterialCardView 
+    
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    
+    
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_columnWeight="1"
+    android:layout_margin="6dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/profile_surface"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/profile_border"
+    app:strokeWidth="1dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <ImageView
+            android:id="@+id/home_photo"
+            android:layout_width="match_parent"
+            android:layout_height="116dp"
+            android:importantForAccessibility="no"
+            android:background="@color/profile_background" />
+        <TextView
+            android:id="@+id/home_name"
+            style="@style/HomeText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/dm_sans_bold"
+            android:lines="2"
+            android:ellipsize="end"
+            android:textSize="15sp" />
+        <TextView
+            android:id="@+id/home_time"
+            style="@style/HomeText.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:drawablePadding="5dp"
+            app:drawableStartCompat="@drawable/home_clock" />
+    </LinearLayout>
+    <FrameLayout
+        android:id="@+id/profile_favorite_toggle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:focusable="true"
+        android:visibility="gone">
+        <ImageView
+            android:id="@+id/home_add_icon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:background="@drawable/home_circle"
+            android:importantForAccessibility="no"
+            android:padding="9dp"
+            android:src="@drawable/home_add" />
+    </FrameLayout>
+</com.google.android.material.card.MaterialCardView>

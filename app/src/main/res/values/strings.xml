@@ -3,6 +3,7 @@
     <string name="splash_get_started">Get Started</string>
     <string name="splash_login_prompt">Already a member? 
         
+        
         <u>Login</u></string>
     <string name="registration_title">Sign up</string>
     <string name="login_title">Login</string>
@@ -14,6 +15,7 @@
     <string name="auth_login">Log in</string>
     <string name="auth_logout">Log out</string>
     <string name="auth_signup_prompt">New to Dishly? 
+        
         <u>Sign up</u></string>
     <string name="auth_invalid_name">Use 3–30 English letters, digits, dots or underscores. Names starting and ending with __ are reserved.</string>
     <string name="auth_invalid_email">Enter a valid email address.</string>
@@ -38,6 +40,7 @@
     <string name="auth_continue">Continue</string>
     <string name="profile_edit">Edit profile</string>
     <string name="profile_change_photo">Change photo</string>
+    <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_error">Could not load this photo. Try another one.</string>
     <string name="profile_location">Location</string>
     <string name="profile_bio">Bio</string>
@@ -56,6 +59,11 @@
     <string name="profile_no_bio">No bio yet</string>
     <string name="profile_error">Could not load profile.</string>
     <string name="profile_mine">My recipes</string>
+    <string name="favorite_error">Could not sync favorites. Please try again.</string>
+    <string name="profile_author_recipes">Recipes by %1$s</string>
+    <string name="profile_author_empty">No published recipes.</string>
+    <string name="profile_recipes_empty">You haven’t published any recipes yet.</string>
+    <string name="profile_recipes_error">Some recipes could not be loaded.</string>
     <string name="profile_favorites">Favorites</string>
     <string name="profile_new_recipe">New recipe</string>
     <plurals name="profile_recipe_count">

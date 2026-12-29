@@ -34,7 +34,7 @@
     </recipe>
     <recipe id="mediterranean-grain-bowl" name="Mediterranean Grain Bowl"
         photo="@drawable/home_mediterranean_grain_bowl" publishedAt="1797897600000"
-        minutes="25" servings="2" author="dishly_demo_author"
+        minutes="25" servings="2" author="user"
         meal="@string/home_lunch" dish="@string/home_vegetable" diet="@string/home_vegan"
         story="Quinoa with fresh vegetables, chickpeas and lemon dressing.">
         <ingredient id="quinoa" name="Quinoa" amount="100 g" />
@@ -61,7 +61,7 @@
     </recipe>
     <recipe id="salmon-avocado-bowl" name="Salmon &amp; Avocado Bowl"
         photo="@drawable/home_salmon_avocado_bowl" publishedAt="1797811200000"
-        minutes="25" servings="2" author="dishly_demo_author"
+        minutes="25" servings="2" author="petar"
         meal="@string/home_lunch" dish="@string/home_fish" diet="@string/home_pescatarian"
         story="A bowl of quinoa, salmon and sliced avocado.">
         <ingredient id="salmon" name="Salmon" amount="100 g" />
@@ -73,7 +73,7 @@
     </recipe>
     <recipe id="chipotle-shrimp-tacos" name="Chipotle Shrimp Tacos"
         photo="@drawable/home_chipotle_shrimp_tacos" publishedAt="1798416000000"
-        minutes="25" servings="3" author="dishly_demo_author"
+        minutes="25" servings="3" author="petar"
         meal="@string/home_dinner" dish="@string/home_sandwich" diet="@string/home_pescatarian"
         story="Warm tortillas filled with chipotle shrimp and avocado.">
         <ingredient id="shrimp" name="Shrimp" amount="100 g" />
@@ -85,7 +85,7 @@
     </recipe>
     <recipe id="spinach-ricotta-lasagna" name="Spinach &amp; Ricotta Lasagna"
         photo="@drawable/home_spinach_ricotta_lasagna" publishedAt="1798243200000"
-        minutes="55" servings="4" author="dishly_demo_author"
+        minutes="55" servings="4" author="user"
         meal="@string/home_dinner" dish="@string/home_pasta" diet="@string/home_vegetarian"
         story="Baked layers of pasta with spinach and ricotta.">
         <ingredient id="lasagna-sheets" name="Lasagna sheets" amount="100 g" />
@@ -111,7 +111,7 @@
     <!-- https://images.unsplash.com/photo-1506084868230-bb9d95c24759 -->
     <recipe id="blueberry-pancakes" name="Blueberry Pancakes"
         photo="@drawable/home_blueberry_pancakes" publishedAt="1798502400000"
-        minutes="20" servings="2" author="dishly_demo_author"
+        minutes="20" servings="2" author="petar"
         meal="@string/home_breakfast" dish="@string/home_dessert" diet="@string/home_vegetarian"
         story="Fluffy pancakes topped with fresh blueberries.">
         <ingredient id="flour" name="Flour" amount="150 g" />
@@ -128,7 +128,7 @@
     <!-- https://images.unsplash.com/photo-1525351484163-7529414344d8 -->
     <recipe id="avocado-egg-toast" name="Avocado Egg Toast"
         photo="@drawable/home_avocado_egg_toast" publishedAt="1798421400000"
-        minutes="10" servings="1" author="dishly_demo_author"
+        minutes="10" servings="1" author="petar"
         meal="@string/home_breakfast" dish="@string/home_sandwich" diet="@string/home_vegetarian"
         story="Crisp toast with mashed avocado and a fried egg.">
         <ingredient id="bread" name="Bread" amount="1 slice" />
@@ -143,7 +143,7 @@
     <!-- https://images.unsplash.com/photo-1512621776951-a57141f2eefd -->
     <recipe id="avocado-chickpea-salad" name="Avocado Chickpea Salad"
         photo="@drawable/home_avocado_chickpea_salad" publishedAt="1798340400000"
-        minutes="10" servings="2" author="dishly_demo_author"
+        minutes="10" servings="2" author="user"
         meal="@string/home_lunch" dish="@string/home_salad" diet="@string/home_vegan"
         story="A colorful chickpea salad with a lemon tahini dressing.">
         <ingredient id="avocado" name="Avocado" amount="1" />
@@ -159,7 +159,7 @@
     <!-- https://images.unsplash.com/photo-1513104890138-7c749659a591 -->
     <recipe id="three-cheese-pizza" name="Three Cheese Pizza"
         photo="@drawable/home_three_cheese_pizza" publishedAt="1798259400000"
-        minutes="75" servings="4" author="dishly_demo_author"
+        minutes="75" servings="4" author="petar"
         meal="@string/home_dinner" dish="@string/home_pizza" diet="@string/home_vegetarian"
         story="A thin crust with a golden trio of cheeses.">
         <ingredient id="flour" name="Flour" amount="300 g" />
@@ -177,7 +177,7 @@
     <!-- https://images.unsplash.com/photo-1568901346375-23c9450c58cd -->
     <recipe id="classic-cheeseburger" name="Classic Cheeseburger"
         photo="@drawable/home_classic_cheeseburger" publishedAt="1798178400000"
-        minutes="30" servings="2" author="dishly_demo_author"
+        minutes="30" servings="2" author="petar"
         meal="@string/home_lunch" dish="@string/home_sandwich" diet="@string/home_non_fasting"
         story="A double beef burger with melted cheddar and crisp vegetables.">
         <ingredient id="ground-beef" name="Ground beef" amount="300 g" />
@@ -194,7 +194,7 @@
     <!-- https://images.unsplash.com/photo-1476224203421-9ac39bcb3327 -->
     <recipe id="garlic-chicken-toast" name="Garlic Chicken Toast"
         photo="@drawable/home_garlic_chicken_toast" publishedAt="1798097400000"
-        minutes="25" servings="2" author="dishly_demo_author"
+        minutes="25" servings="2" author="user"
         meal="@string/home_lunch" dish="@string/home_sandwich" diet="@string/home_non_fasting"
         story="Garlic butter toast with chicken and Parmesan.">
         <ingredient id="boneless-chicken-breast" name="Boneless chicken breast" amount="250 g" />
@@ -210,7 +210,7 @@
     <!-- https://images.unsplash.com/photo-1578985545062-69928b1d9587 -->
     <recipe id="chocolate-layer-cake" name="Chocolate Layer Cake"
         photo="@drawable/home_chocolate_layer_cake" publishedAt="1798016400000"
-        minutes="120" servings="8" author="dishly_demo_author"
+        minutes="120" servings="8" author="petar"
         meal="@string/home_snack" dish="@string/home_dessert" diet="@string/home_vegetarian"
         story="Chocolate sponge layers with a glossy ganache.">
         <ingredient id="flour" name="Flour" amount="200 g" />
@@ -231,7 +231,7 @@
     <!-- https://images.unsplash.com/photo-1547592180-85f173990554 -->
     <recipe id="roasted-tomato-quinoa" name="Roasted Tomato Quinoa"
         photo="@drawable/home_roasted_tomato_quinoa" publishedAt="1797935400000"
-        minutes="60" servings="2" author="dishly_demo_author"
+        minutes="60" servings="2" author="petar"
         meal="@string/home_dinner" dish="@string/home_vegetable" diet="@string/home_vegan"
         story="Slow roasted cherry tomatoes over quinoa and green beans.">
         <ingredient id="quinoa" name="Quinoa" amount="150 g" />
@@ -246,7 +246,7 @@
     <!-- https://images.unsplash.com/photo-1550547660-d9450f859349 -->
     <recipe id="avocado-beef-burger" name="Avocado Beef Burger"
         photo="@drawable/home_avocado_beef_burger" publishedAt="1797854400000"
-        minutes="35" servings="2" author="dishly_demo_author"
+        minutes="35" servings="2" author="user"
         meal="@string/home_dinner" dish="@string/home_sandwich" diet="@string/home_non_fasting"
         story="A sesame bun filled with beef and lemon avocado spread.">
         <ingredient id="ground-beef" name="Ground beef" amount="300 g" />
@@ -263,7 +263,7 @@
     <!-- https://images.unsplash.com/photo-1563379926898-05f4575a45d8 -->
     <recipe id="garlic-shrimp-pasta" name="Garlic Shrimp Pasta"
         photo="@drawable/home_garlic_shrimp_pasta" publishedAt="1797773400000"
-        minutes="20" servings="2" author="dishly_demo_author"
+        minutes="20" servings="2" author="petar"
         meal="@string/home_dinner" dish="@string/home_pasta" diet="@string/home_pescatarian"
         story="Spaghetti tossed with garlic shrimp and burst tomatoes.">
         <ingredient id="pasta" name="Pasta" amount="180 g" />
@@ -279,7 +279,7 @@
     <!-- https://images.unsplash.com/photo-1546069901-ba9599a7e63c -->
     <recipe id="sesame-salmon-bowl" name="Sesame Salmon Bowl"
         photo="@drawable/home_sesame_salmon_bowl" publishedAt="1797692400000"
-        minutes="40" servings="2" author="dishly_demo_author"
+        minutes="40" servings="2" author="petar"
         meal="@string/home_lunch" dish="@string/home_fish" diet="@string/home_pescatarian"
         story="Golden salmon cubes with rice and crisp cucumber.">
         <ingredient id="salmon" name="Salmon" amount="250 g" />
@@ -297,7 +297,7 @@
     <!-- https://images.unsplash.com/photo-1540189549336-e6e99c3679fe -->
     <recipe id="walnut-olive-salad" name="Walnut Olive Salad"
         photo="@drawable/home_walnut_olive_salad" publishedAt="1797611400000"
-        minutes="5" servings="1" author="dishly_demo_author"
+        minutes="5" servings="1" author="user"
         meal="@string/home_snack" dish="@string/home_salad" diet="@string/home_vegan"
         story="A quick mixed salad with olives, walnuts and lemon.">
         <ingredient id="lettuce" name="Lettuce" amount="1/2 head" />

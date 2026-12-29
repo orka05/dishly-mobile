@@ -4,6 +4,7 @@ import com.dishly.domain.model.HomeRecipe;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -11,9 +12,12 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 public final class HomeFeed {
-    public enum Section { POPULAR, NEWEST, AVAILABLE, VIEWED, PREPARED, PLAN, FAVORITES }
+    public enum Section {
+        POPULAR, NEWEST, AVAILABLE, VIEWED, PREPARED, FAVORITES
+    }
 
-    private HomeFeed() {}
+    private HomeFeed() {
+    }
 
     public static long monthStart(long now) {
         Calendar start = Calendar.getInstance();
@@ -22,13 +26,27 @@ public final class HomeFeed {
         return start.getTimeInMillis();
     }
 
+    public static List<HomeRecipe> byAuthor(List<HomeRecipe> recipes, String username, long now) {
+        return byAuthor(recipes, null, username, now);
+    }
+
+    public static List<HomeRecipe> byAuthor(List<HomeRecipe> recipes, String uid, String username, long now) {
+        List<HomeRecipe> authored = new ArrayList<>();
+        for (HomeRecipe recipe : recipes) {
+            if (recipe.authorId == null ? username.equalsIgnoreCase(recipe.author) : recipe.authorId.equals(uid))
+                authored.add(recipe);
+        }
+        return select(Section.NEWEST, authored, Collections.emptyMap(), Collections.emptySet(),
+                Collections.emptyMap(), now);
+    }
+
     public static boolean canPrepare(HomeRecipe recipe, Set<String> pantry) {
         return !recipe.ingredients.isEmpty() && pantry.containsAll(recipe.ingredients.keySet());
     }
 
     public static List<HomeRecipe> select(Section section, List<HomeRecipe> recipes,
-                                          Map<String, Double> monthlyRatings, Set<String> pantry,
-                                          Map<String, Long> history, long now) {
+            Map<String, Double> monthlyRatings, Set<String> pantry,
+            Map<String, Long> history, long now) {
         List<HomeRecipe> result = new ArrayList<>();
         for (HomeRecipe recipe : recipes) {
             if (recipe.publishedAt > now)
@@ -44,7 +62,6 @@ public final class HomeFeed {
                         result.add(recipe);
                     break;
                 case PREPARED:
-                case PLAN:
                 case FAVORITES:
                     if (timestamp != null && timestamp <= now)
                         result.add(recipe);
@@ -59,7 +76,7 @@ public final class HomeFeed {
             // Keep unrated recipes discoverable after the ranked ones.
             order = Comparator.comparingDouble((HomeRecipe r) -> monthlyRatings.getOrDefault(r.id, 0.0))
                     .reversed().thenComparing(order);
-        } else if (section == Section.VIEWED || section == Section.PREPARED || section == Section.PLAN) {
+        } else if (section == Section.VIEWED || section == Section.PREPARED) {
             order = Comparator.comparingLong((HomeRecipe r) -> history.get(r.id)).reversed().thenComparing(order);
         }
         result.sort(order);

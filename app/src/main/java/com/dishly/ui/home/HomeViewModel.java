@@ -34,13 +34,21 @@ public final class HomeViewModel extends AndroidViewModel {
     boolean showCover(HomeRecipe recipe) {
         return visibility.get(recipe.id) == Visibility.VISIBLE;
     }
-    final Map<String, String> ingredients = new HashMap<>();
-    List<HomeRecipe> recipes() { return recipes; }
 
-    boolean loaded() { return visibility.size() == recipes.size(); }
+    final Map<String, String> ingredients = new HashMap<>();
+
+    List<HomeRecipe> recipes() {
+        return recipes;
+    }
+
+    boolean loaded() {
+        return visibility.size() == recipes.size();
+    }
 
     Set<String> pantry = new HashSet<>();
-    Set<String> planned;
+    final Set<String> favorites = new HashSet<>();
+    boolean favoritesReady;
+    final MutableLiveData<Integer> favoriteNotice = new MutableLiveData<>();
     Section section = Section.POPULAR;
 
     public HomeViewModel(Application application) {
@@ -54,15 +62,37 @@ public final class HomeViewModel extends AndroidViewModel {
     }
 
     void start() {
-        if (!listeners.isEmpty()) return;
+        if (!listeners.isEmpty())
+            return;
         pantry = repository.ingredients();
-        planned = new HashSet<>(repository.history(Section.PLAN).keySet());
+        listeners.add(repository.observePantry((ignored, error) -> {
+            if (error != null)
+                failed.add("pantry");
+            else
+                failed.remove("pantry");
+            pantry = repository.ingredients();
+            refresh();
+        }));
+        favorites.clear();
+        favoritesReady = false;
+        listeners.add(repository.favorites((ids, failure) -> {
+            favorites.clear();
+            favoritesReady = failure == null;
+            if (favoritesReady) {
+                failed.remove("favorites");
+                favorites.addAll(ids);
+            } else
+                failed.add("favorites");
+            refresh();
+        }));
         refresh();
         for (HomeRecipe recipe : recipes) {
             listeners.add(AppDependencies.recipe(getApplication(), recipe.id).visibility((value, error) -> {
                 visibility.put(recipe.id, value);
-                if (error != null) failed.add("visibility-" + recipe.id);
-                else failed.remove("visibility-" + recipe.id);
+                if (error != null)
+                    failed.add("visibility-" + recipe.id);
+                else
+                    failed.remove("visibility-" + recipe.id);
                 refresh();
             }));
             listeners.add(repository.ratings(recipe.id, (result, error) -> {
@@ -78,16 +108,20 @@ public final class HomeViewModel extends AndroidViewModel {
     }
 
     void stop() {
-        for (Subscription listener : listeners) listener.remove();
+        for (Subscription listener : listeners)
+            listener.remove();
         listeners.clear();
     }
 
-    @Override protected void onCleared() {
+    @Override
+    protected void onCleared() {
         stop();
     }
 
     boolean hasErrors() {
-        for (String key : failed) if (visibility.get(key) != Visibility.REMOVED) return true;
+        for (String key : failed)
+            if (visibility.get(key) != Visibility.REMOVED)
+                return true;
         return false;
     }
 
@@ -101,10 +135,15 @@ public final class HomeViewModel extends AndroidViewModel {
         pantry = new HashSet<>(ids);
     }
 
-    void togglePlan(String id) {
-        if (!planned.remove(id)) planned.add(id);
-        repository.setPlanned(id, planned.contains(id));
-        refresh();
+    void toggleFavorite(String id) {
+        if (!favoritesReady)
+            return;
+        boolean selected = !favorites.contains(id);
+        repository.setFavorite(id, selected, (ignored, failure) -> favoriteNotice.setValue(
+                failure != null ? com.dishly.R.string.favorite_error
+                        : selected
+                                ? com.dishly.R.string.favorite_saved
+                                : com.dishly.R.string.favorite_removed));
     }
 
     double rating(HomeRecipe recipe) {
@@ -118,7 +157,8 @@ public final class HomeViewModel extends AndroidViewModel {
         List<HomeRecipe> visible = new ArrayList<>();
         for (HomeRecipe recipe : recipes) {
             Visibility state = visibility.get(recipe.id);
-            if (state != null && state != Visibility.REMOVED) visible.add(recipe);
+            if (state != null && state != Visibility.REMOVED)
+                visible.add(recipe);
         }
         rows.setValue(HomeFeed.select(section, visible, monthly, pantry, repository.history(section),
                 System.currentTimeMillis()));

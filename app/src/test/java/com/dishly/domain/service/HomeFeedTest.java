@@ -29,13 +29,47 @@ public final class HomeFeedTest {
     private final Map<String, Double> ratings = new HashMap<>();
 
     private static HomeRecipe recipe(String id, String name, int minutes, long created,
-                                     Map<String, String> ingredients) {
+            Map<String, String> ingredients) {
         HomeRecipe recipe = new HomeRecipe(id, name, minutes, created, 0);
         recipe.ingredients.putAll(ingredients);
         return recipe;
     }
 
-    @Test public void monthlyRankingIgnoresUndatedOldAndFutureRatings() {
+    @Test
+    public void favoritesFollowSavedIdsRegardlessOfAuthor() {
+        older.author = "other";
+        newer.author = "user";
+        history.put(older.id, 0L);
+        assertEquals(Collections.singletonList(older), select(Section.FAVORITES));
+        history.put(newer.id, 0L);
+        assertEquals(Arrays.asList(newer, older), select(Section.FAVORITES));
+        history.remove(older.id);
+        assertEquals(Collections.singletonList(newer), select(Section.FAVORITES));
+    }
+
+    @Test
+    public void cloudOwnershipUsesUidEvenWhenNamesMatch() {
+        older.author = newer.author = "petar";
+        older.authorId = "first";
+        newer.authorId = "second";
+        assertEquals(Collections.singletonList(older), HomeFeed.byAuthor(recipes, "first", "petar", now));
+        assertTrue(HomeFeed.byAuthor(recipes, "third", "petar", now).isEmpty());
+    }
+
+    @Test
+    public void profileOnlyShowsPublishedRecipesOfTheCurrentAuthor() {
+        older.author = "user";
+        newer.author = "user2";
+        assertEquals(Collections.singletonList(older), HomeFeed.byAuthor(recipes, "User", now));
+        assertEquals(Collections.singletonList(newer), HomeFeed.byAuthor(recipes, "user2", now));
+        assertTrue(HomeFeed.byAuthor(recipes, "other", now).isEmpty());
+        newer.author = "user";
+        assertEquals(Arrays.asList(newer, older), HomeFeed.byAuthor(recipes, "user", now));
+        assertEquals(Collections.singletonList(older), HomeFeed.byAuthor(recipes, "user", now - 15));
+    }
+
+    @Test
+    public void monthlyRankingIgnoresUndatedOldAndFutureRatings() {
         RatingSummary summary = new RatingSummary();
         long start = HomeFeed.monthStart(now);
         summary.addDated(1, false, 0, start, now);
@@ -50,7 +84,8 @@ public final class HomeFeedTest {
         return HomeFeed.select(section, recipes, ratings, Collections.singleton("onion"), history, now);
     }
 
-    @Test public void highestMeanComesFirstAndNewestBreaksTies() {
+    @Test
+    public void highestMeanComesFirstAndNewestBreaksTies() {
         ratings.put("a", 4.8);
         ratings.put("b", 4.5);
         assertEquals(recipes, select(Section.POPULAR));
@@ -61,7 +96,8 @@ public final class HomeFeedTest {
         assertEquals(older, select(Section.POPULAR).get(0));
     }
 
-    @Test public void viewedExpiresAfterSevenDaysButPreparedDoesNot() {
+    @Test
+    public void viewedExpiresAfterSevenDaysButPreparedDoesNot() {
         history.put("a", now - TimeUnit.DAYS.toMillis(7));
         history.put("b", now - TimeUnit.DAYS.toMillis(7) - 1);
         assertEquals(Collections.singletonList(older), select(Section.VIEWED));
@@ -70,7 +106,8 @@ public final class HomeFeedTest {
         assertEquals(Arrays.asList(newer, older), select(Section.VIEWED));
     }
 
-    @Test public void ingredientIdsMustAllMatchAndUnknownIngredientsAreExcluded() {
+    @Test
+    public void ingredientIdsMustAllMatchAndUnknownIngredientsAreExcluded() {
         assertEquals(Collections.singletonList(older), select(Section.AVAILABLE));
         Map<String, String> two = new HashMap<>(older.ingredients);
         two.putAll(newer.ingredients);
@@ -81,7 +118,8 @@ public final class HomeFeedTest {
                 Collections.emptyMap()), two.keySet()));
     }
 
-    @Test public void oneMonthRespectsFebruaryInALeapYear() {
+    @Test
+    public void oneMonthRespectsFebruaryInALeapYear() {
         Calendar date = Calendar.getInstance();
         date.set(2024, Calendar.MARCH, 31, 14, 30);
         long start = HomeFeed.monthStart(date.getTimeInMillis());

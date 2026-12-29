@@ -35,19 +35,24 @@ public final class RecipeViewModel extends AndroidViewModel {
 
     private void observeAuthors(List<RecipeComment> rows) {
         Set<String> authors = new HashSet<>();
-        if (rows != null) for (RecipeComment row : rows) authors.add(row.uid);
+        if (rows != null)
+            for (RecipeComment row : rows)
+                authors.add(row.uid);
         for (String uid : new HashSet<>(portraits.keySet())) {
-            if (!authors.contains(uid)) portraits.remove(uid).remove();
+            if (!authors.contains(uid))
+                portraits.remove(uid).remove();
         }
         avatars.keySet().retainAll(authors);
         for (String uid : authors) {
-            if (portraits.containsKey(uid)) continue;
+            if (portraits.containsKey(uid))
+                continue;
             portraits.put(uid, AppDependencies.reports().avatar(uid, (bytes, error) -> {
                 avatars.put(uid, bytes);
                 avatarChanged.setValue(uid);
             }));
         }
     }
+
     final MutableLiveData<RatingSummary> ratings = new MutableLiveData<>();
     final MutableLiveData<List<RecipeComment>> comments = new MutableLiveData<>();
     final MutableLiveData<SaveState> saveState = new MutableLiveData<>(SaveState.IDLE);
@@ -58,6 +63,8 @@ public final class RecipeViewModel extends AndroidViewModel {
     boolean newest = true;
 
     final HomeRecipe recipe;
+    final MutableLiveData<Boolean> favorite = new MutableLiveData<>();
+    private Subscription favoriteListener;
     private final HomeRepository home;
 
     public RecipeViewModel(Application application, SavedStateHandle state) {
@@ -76,17 +83,30 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     void start() {
-        if (visibilityListener != null) return;
+        if (visibilityListener != null)
+            return;
+        favorite.setValue(null);
+        favoriteListener = home.favorites((ids, failure) -> {
+            favorite.setValue(ids == null ? null : ids.contains(recipe.id));
+            if (failure != null)
+                error.setValue(getApplication().getString(com.dishly.R.string.favorite_error));
+        });
         visibilityListener = repository.visibility((value, failure) -> {
             visibility.setValue(value);
-            if (value == null || value == RecipeRepository.Visibility.REMOVED) stopDiscussion();
-            else startDiscussion();
+            if (value == null || value == RecipeRepository.Visibility.REMOVED)
+                stopDiscussion();
+            else
+                startDiscussion();
         });
     }
 
     private void startDiscussion() {
-        if (subscription != null) return;
-        subscription = repository.observe((summary, failure) -> { if (summary != null) ratings.setValue(summary); },
+        if (subscription != null)
+            return;
+        subscription = repository.observe((summary, failure) -> {
+            if (summary != null)
+                ratings.setValue(summary);
+        },
                 (rows, failure) -> {
                     observeAuthors(rows);
                     comments.setValue(rows);
@@ -94,7 +114,11 @@ public final class RecipeViewModel extends AndroidViewModel {
     }
 
     void stop() {
-        if (visibilityListener != null) visibilityListener.remove();
+        if (favoriteListener != null)
+            favoriteListener.remove();
+        favoriteListener = null;
+        if (visibilityListener != null)
+            visibilityListener.remove();
         visibilityListener = null;
         stopDiscussion();
     }
@@ -103,7 +127,8 @@ public final class RecipeViewModel extends AndroidViewModel {
         if (subscription != null)
             subscription.remove();
         subscription = null;
-        for (Subscription portrait : portraits.values()) portrait.remove();
+        for (Subscription portrait : portraits.values())
+            portrait.remove();
         portraits.clear();
     }
 
@@ -112,12 +137,11 @@ public final class RecipeViewModel extends AndroidViewModel {
         stop();
     }
 
-    boolean favorite() {
-        return repository.favorite();
-    }
-
     void setFavorite(boolean selected) {
-        repository.setFavorite(selected);
+        home.setFavorite(recipe.id, selected, (ignored, failure) -> {
+            if (failure != null)
+                error.setValue(getApplication().getString(com.dishly.R.string.favorite_error));
+        });
     }
 
     void rate(int stars) {
