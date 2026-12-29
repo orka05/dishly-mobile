@@ -1,0 +1,25 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/CatalogCard"
+    android:layout_marginTop="10dp"
+    android:clickable="true"
+    android:focusable="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <TextView
+            android:id="@+id/request_title"
+            style="@style/CatalogText.Bold"
+            android:textSize="17sp" />
+        <TextView
+            android:id="@+id/request_summary"
+            style="@style/CatalogText"
+            android:layout_marginTop="4dp" />
+        <TextView
+            android:id="@+id/request_status"
+            style="@style/CatalogText.Bold"
+            android:textColor="@color/catalog_action"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

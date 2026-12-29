@@ -141,6 +141,14 @@
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/review_requests"
+                    style="@style/CatalogButton"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/request_title"
+                    app:backgroundTint="@color/catalog_tint"
+                    android:textColor="@color/splash_text" />
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/suggestions"
                     style="@style/CatalogButton"
                     android:layout_width="match_parent"

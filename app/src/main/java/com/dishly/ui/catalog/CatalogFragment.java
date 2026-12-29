@@ -70,6 +70,7 @@ public final class CatalogFragment extends Fragment {
         editor = new CatalogDialog(view.getContext(), model);
         findViewById(R.id.back).setOnClickListener(v -> navigation.back());
         findViewById(R.id.retry).setOnClickListener(v -> model.access.check(true));
+        findViewById(R.id.review_requests).setOnClickListener(v -> navigation.openRequests(true));
         bindControls();
         model.access.observe(getViewLifecycleOwner(), access -> {
             allowed = access == AdminAccess.State.ALLOWED;

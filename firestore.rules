@@ -1,7 +1,7 @@
 rules_version = '2';
 // catalog/{id}: group, name, folded, active, updatedAt, suggestionId (nullable).
 // catalogNames/{group:name.lower()}: itemId. Keep the reservation while archived.
-// catalogSuggestions/{id}: trusted input from 3.3 (name, group, detail, itemId=null).
+// catalogSuggestions/{id}: immutable submission and one decision, also used for notification history.
 // Optional usage summaries are maintained by trusted code, never by this client.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -263,17 +263,21 @@ service cloud.firestore {
     function reservation(d) { return /databases/$(database)/documents/catalogNames/$(key(d)); }
     function validId(id) { return id is string && id.matches('[A-Za-z0-9_-]{1,128}'); }
 
-    function validItem(d, id) {
-      return validId(id)
-        && d.group in ['meal','dish','diet','ingredient','allergen']
-        && d.name is string && d.name.size() <= 60
+    function validCatalogName(d) {
+      return d.name is string && d.name.size() <= 60
         && d.name.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} '&(),.-]*")
         && !d.name.matches('.*(  | $).*')
         // Firestore lower() folds ASCII only. Validate the client key with Unicode
         // case-insensitive matching. The alphabet excludes backslashes and uppercase.
         && d.folded is string && d.folded.size() <= 60
         && d.folded.matches("[\\p{Ll}\\p{Lo}\\p{N} '&(),.-]+")
-        && d.name.matches('(?i)\\Q' + d.folded + '\\E')
+        && d.name.matches('(?i)\\Q' + d.folded + '\\E');
+    }
+
+    function validItem(d, id) {
+      return validId(id)
+        && d.group in ['meal','dish','diet','ingredient','allergen']
+        && validCatalogName(d)
         && d.active is bool && d.updatedAt == request.time
         && getAfter(reservation(d)).data.itemId == id;
     }
@@ -283,7 +287,8 @@ service cloud.firestore {
         && d.group != 'allergen'
         && get(proposal(d.suggestionId)).data.group == d.group
         && get(proposal(d.suggestionId)).data.itemId == null
-        && getAfter(proposal(d.suggestionId)).data.itemId == id);
+        && getAfter(proposal(d.suggestionId)).data.itemId == id
+        && getAfter(proposal(d.suggestionId)).data.get('status', 'accepted') == 'accepted');
     }
 
     match /catalog/{id} {
@@ -308,13 +313,68 @@ service cloud.firestore {
       allow delete: if admin() && key(getAfter(item(resource.data.itemId)).data) != nameKey;
     }
 
+    function categoryLink(ingredient) {
+      return /databases/$(database)/documents/ingredientCategories/$(ingredient);
+    }
+
+    match /ingredientCategories/{ingredient} {
+      function accepted(d) {
+        return d.keys().hasOnly(['suggestionId','itemId']) && validId(d.suggestionId)
+          && get(proposal(d.suggestionId)).data.status == 'pending'
+          && getAfter(proposal(d.suggestionId)).data.status == 'accepted'
+          && getAfter(proposal(d.suggestionId)).data.ingredientId == ingredient
+          && getAfter(proposal(d.suggestionId)).data.itemId == d.itemId;
+      }
+      allow read: if signedIn();
+      allow create, update: if admin() && accepted(request.resource.data);
+    }
+
     match /catalogSuggestions/{id} {
-      allow read: if admin();
-      // Only link an existing proposal to a newly created item. Decisions belong to 3.3.
-      allow update: if admin() && resource.data.itemId == null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['itemId'])
-        && validId(request.resource.data.itemId) && !exists(item(request.resource.data.itemId))
-        && getAfter(item(request.resource.data.itemId)).data.suggestionId == id;
+      function validSubmission(d) {
+        return validId(id) && d.keys().hasOnly(['group','name','folded','ingredientId','detail',
+            'requesterId','author','createdAt','status','itemId'])
+          && owner(d.requesterId) && d.author == get(profile(request.auth.uid)).data.username
+          && d.group == 'ingredient' && d.status == 'pending' && d.itemId == null
+          && d.createdAt == request.time && validCatalogName(d) && !exists(reservation(d))
+          // IDs from the bundled recipe catalog, like recipeNames() above.
+          && d.ingredientId in [
+            'boneless-chicken-breast','orzo','chicken-stock','lemon','garlic','olive-oil',
+            'parmesan','baby-spinach','pumpkin','cream','quinoa','chickpeas','cherry-tomatoes',
+            'cucumber','pasta','salmon','avocado','shrimp','tortillas','chipotle','lasagna-sheets',
+            'ricotta','yogurt','mixed-berries','banana','granola','flour','milk','eggs',
+            'blueberries','butter','bread','lettuce','tahini','yeast','tomato-sauce','mozzarella',
+            'ground-beef','burger-buns','cheddar','tomato','red-onion','cocoa','sugar',
+            'baking-powder','dark-chocolate','green-beans','tamari','sesame-buns','rice','corn',
+            'sesame-seeds','olives','walnuts'
+          ] && d.detail is string && d.detail.size() <= 500;
+      }
+
+      function newCategory(d) {
+        return validId(d.itemId) && !exists(item(d.itemId))
+          && getAfter(item(d.itemId)).data.suggestionId == id;
+      }
+
+      function validDecision(d) {
+        return resource.data.status == 'pending' && resource.data.group == 'ingredient'
+          && d.diff(resource.data).affectedKeys().hasOnly(['status','itemId','categoryName','decidedAt'])
+          && d.decidedAt == request.time
+          && ((d.status == 'rejected' && d.itemId == null && d.categoryName == null)
+            || (validId(d.itemId)
+              && ((d.status == 'accepted' && newCategory(d)
+                  && getAfter(categoryLink(d.ingredientId)).data.suggestionId == id)
+                || (d.status == 'recategorized' && exists(item(d.itemId))))
+              && getAfter(item(d.itemId)).data.group == 'ingredient'
+              && getAfter(item(d.itemId)).data.active == true
+              && getAfter(item(d.itemId)).data.name == d.categoryName));
+      }
+
+      allow read: if admin() || (signedIn() && owner(resource.data.requesterId));
+      allow create: if signedIn() && validSubmission(request.resource.data);
+      allow update: if admin() && resource.data.itemId == null && (
+          ('status' in resource.data && validDecision(request.resource.data))
+          || (!('status' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['itemId'])
+            && newCategory(request.resource.data)));
     }
   }
 }

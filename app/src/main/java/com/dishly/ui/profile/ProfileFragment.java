@@ -32,6 +32,7 @@ public final class ProfileFragment extends Fragment {
         NavigationViewModel navigation = activity.get(NavigationViewModel.class);
         view.findViewById(R.id.profile_logout).setOnClickListener(button -> auth.logout());
         view.findViewById(R.id.my_reports).setOnClickListener(v -> navigation.openReports());
+        view.findViewById(R.id.my_requests).setOnClickListener(v -> navigation.openRequests(false));
         View options = view.findViewById(R.id.profile_options);
         model.access.observe(getViewLifecycleOwner(), access ->
                 options.setVisibility(access == AdminAccess.State.ALLOWED ? View.VISIBLE : View.GONE));

@@ -1,0 +1,114 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/requests_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:background="@color/white"
+        android:paddingStart="4dp"
+        android:paddingEnd="16dp"
+        android:minHeight="64dp">
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/CatalogIcon"
+            android:src="@drawable/catalog_arrow"
+            android:contentDescription="@string/catalog_back" />
+        <ImageView
+            android:layout_width="106dp"
+            android:layout_height="37dp"
+            android:src="@drawable/catalog_logo"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/app_name" />
+        <TextView
+            style="@style/CatalogText.Bold"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:id="@+id/request_header"
+            android:textAllCaps="true" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:background="@color/catalog_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/catalog_margin">
+            <TextView
+                android:id="@+id/request_heading"
+                style="@style/CatalogText.Bold.Title" />
+            <TextView
+                android:id="@+id/request_intro"
+                style="@style/CatalogText"
+                android:layout_marginTop="4dp"
+                android:text="@string/request_intro" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/request_add"
+                style="@style/CatalogButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="@string/request_add" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/request_enable"
+                style="@style/CatalogLink"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:visibility="gone"
+                android:text="@string/request_enable" />
+            <ProgressBar
+                android:id="@+id/request_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/request_loading" />
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/request_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@color/catalog_bg"
+                app:tabMode="scrollable"
+                app:tabGravity="start"
+                app:tabPaddingStart="10dp"
+                app:tabPaddingEnd="10dp" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/request_search_box"
+                style="@style/CatalogInput"
+                android:layout_marginTop="10dp"
+                android:hint="@string/request_search">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/request_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLength="100"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/request_sort"
+                style="@style/CatalogLink"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="@string/request_newest" />
+            <TextView
+                android:id="@+id/request_empty"
+                style="@style/CatalogText"
+                android:layout_marginTop="16dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/request_retry"
+                style="@style/CatalogButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:visibility="gone"
+                android:text="@string/catalog_retry" />
+            <LinearLayout
+                android:id="@+id/request_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

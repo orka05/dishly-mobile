@@ -1,0 +1,98 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="20dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/request_title"
+            style="@style/CatalogText.Bold.Title" />
+        <TextView
+            android:id="@+id/request_summary"
+            style="@style/CatalogText"
+            android:layout_marginTop="10dp" />
+        <Spinner
+            android:id="@+id/request_ingredient"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:contentDescription="@string/request_element" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/request_name_box"
+            style="@style/CatalogInput"
+            android:layout_marginTop="10dp"
+            android:hint="@string/request_name">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/request_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences"
+                android:maxLength="100"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/request_detail_box"
+            style="@style/CatalogInput"
+            android:layout_marginTop="10dp"
+            android:hint="@string/request_detail">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/request_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="500"
+                android:maxLines="5" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView
+            android:id="@+id/request_error"
+            style="@style/CatalogText"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/auth_error" />
+        <ProgressBar
+            android:id="@+id/request_busy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/request_submit"
+            style="@style/CatalogButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:text="@string/request_send" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/request_reject"
+            style="@style/CatalogLink"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:text="@string/request_reject" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/request_other"
+            style="@style/CatalogLink"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:text="@string/request_other" />
+        <Spinner
+            android:id="@+id/request_alternatives"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:visibility="gone"
+            android:contentDescription="@string/request_choose" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/request_confirm"
+            style="@style/CatalogButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:visibility="gone"
+            android:text="@string/request_confirm" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/request_cancel"
+            style="@style/CatalogLink"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:text="@string/catalog_cancel" />
+    </LinearLayout>
+</ScrollView>

@@ -1,6 +1,7 @@
 package com.dishly.data.repository;
 
 import com.dishly.domain.model.CatalogItem;
+import com.dishly.domain.model.CategoryRequest;
 import com.dishly.domain.model.Suggestion;
 
 import com.dishly.data.remote.firebase.FirebaseResult;
@@ -79,7 +80,7 @@ public final class CatalogRepositoryImpl implements CatalogRepository {
                     try {
                         for (DocumentSnapshot doc : snapshot) {
                             CatalogItem.Group group = group(doc);
-                            if (group != CatalogItem.Group.ALLERGEN) {
+                            if (!doc.contains("status") && group != CatalogItem.Group.ALLERGEN) {
                                 rows.add(new Suggestion(doc.getId(), group,
                                         Objects.requireNonNull(doc.getString("name")),
                                         doc.getString("detail")));
@@ -132,7 +133,19 @@ public final class CatalogRepositoryImpl implements CatalogRepository {
                         || !group.key().equals(pending.getString("group"))
                         || pending.get("itemId") != null)
                     return Result.STALE;
-                tx.update(proposal, "itemId", target.getId());
+                if (pending.contains("status")) {
+                    if (!CategoryRequest.Status.PENDING.key().equals(pending.getString("status")))
+                        return Result.STALE;
+                    tx.update(proposal, CategoryRequestRepositoryImpl.decision(
+                            CategoryRequest.Status.ACCEPTED, target.getId(), name));
+                    Map<String, Object> link = new HashMap<>();
+                    link.put("itemId", target.getId());
+                    link.put("suggestionId", source.id);
+                    tx.set(db.collection("ingredientCategories")
+                            .document(Objects.requireNonNull(pending.getString("ingredientId"))), link);
+                } else {
+                    tx.update(proposal, "itemId", target.getId());
+                }
             }
             if (!reserved.exists()) {
                 tx.set(key, Collections.singletonMap("itemId", target.getId()));
