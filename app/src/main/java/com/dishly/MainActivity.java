@@ -20,6 +20,7 @@ import com.dishly.ui.report.MyReportsFragment;
 import com.dishly.ui.report.ManageReportsFragment;
 import com.dishly.ui.report.MyReportsViewModel;
 import com.dishly.ui.home.HomeFragment;
+import com.dishly.ui.home.SearchFragment;
 import com.dishly.ui.auth.AuthViewModel;
 import com.dishly.ui.auth.AuthViewModel.Screen;
 import com.dishly.ui.auth.CompleteProfileFragment;
@@ -108,6 +109,7 @@ public class MainActivity extends AppCompatActivity {
             case VERIFY:
                 return EmailVerificationFragment.class;
             case SIGNED_IN:
+                if (route == Destination.SEARCH) return SearchFragment.class;
                 if (route == Destination.ACCOUNT)
                     return ProfileFragment.class;
                 if (route == Destination.MODERATION)

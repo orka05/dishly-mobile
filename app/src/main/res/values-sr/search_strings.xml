@@ -1,0 +1,63 @@
+<resources>
+    <string name="search_hint">Pretraži recepte po nazivu</string>
+    <string name="search_filters">Filteri</string>
+    <string name="search_reset">Poništi</string>
+    <string name="search_clear">Obriši sve</string>
+    <string name="search_count">Rezultati (%1$d)</string>
+    <string name="search_apply">Prikaži rezultate (%1$d)</string>
+    <string name="search_meal">Vrsta obroka</string>
+    <string name="search_dish">Vrsta jela</string>
+    <string name="search_diet">Način ishrane</string>
+    <string name="search_method">Način pripreme</string>
+    <string name="search_allergen">Isključi alergene</string>
+    <string name="search_unknown">Kada je ovaj filter aktivan, izostavljamo recepte bez podataka o alergenima.</string>
+    <string name="search_without">Bez · %1$s</string>
+    <string name="search_time">Ukupno vreme</string>
+    <string name="search_min">Od</string>
+    <string name="search_max">Do</string>
+    <string name="search_from">Od %1$d %2$s</string>
+    <string name="search_to">Do %1$d %2$s</string>
+    <string name="search_range">Najkraće vreme ne sme biti duže od najdužeg.</string>
+    <string name="search_ingredients">Dostupne namirnice</string>
+    <string name="search_any">Sve</string>
+    <string name="search_manual">Ručno</string>
+    <string name="search_pantry">Moja evidencija</string>
+    <string name="search_choose">Izaberi namirnice</string>
+    <string name="search_edit">Pregledaj i izmeni evidenciju</string>
+    <string name="search_none">Nema izabranih namirnica</string>
+    <string name="search_max_missing">Najviše namirnica koje nedostaju</string>
+    <string name="search_less">Smanji dozvoljeni broj</string>
+    <string name="search_more">Povećaj dozvoljeni broj</string>
+    <string name="search_ingredient_tag">%1$s · Nedostaje do %2$d</string>
+    <string name="search_ready">Možeš odmah da pripremiš</string>
+    <string name="search_missing">Nedostaje (%1$d) · %2$s</string>
+    <string name="search_ingredient_hint">Pronađi namirnicu</string>
+    <string name="search_ingredient_empty">Nema namirnica sa tim nazivom.</string>
+    <string name="search_ingredient_count">Izabrano (%1$d)</string>
+    <string name="search_use">Primeni izbor</string>
+    <string name="search_empty">Nema odgovarajućih recepata</string>
+    <string name="search_suggest">Promeni naziv ili ukloni neki filter.</string>
+    <string name="search_sort">Sortiraj rezultate</string>
+    <string name="search_fry">Prženje</string>
+    <string name="search_simmer">Krčkanje</string>
+    <string name="search_bake">Pečenje</string>
+    <string name="search_boil">Kuvanje</string>
+    <string name="search_cold">Bez termičke obrade</string>
+    <string name="search_shellfish">Rakovi</string>
+    <string name="search_meta">%1$s · %2$s · %3$s</string>
+    <string name="search_details">%1$s  ·  %2$s</string>
+    <string name="search_close">Zatvori filtere</string>
+    <string name="search_remove">Ukloni %1$s</string>
+    <string name="search_catalog_error">Katalog nije dostupan. Prikazane su opcije iz recepata.</string>
+    <string-array name="search_sort_options">
+        <item>Relevantnost</item>
+        <item>Najbolje ocenjeni</item>
+        <item>Najnoviji</item>
+        <item>Najkraće vreme</item>
+        <item>Naziv A–Z</item>
+    </string-array>
+    <string-array name="search_units">
+        <item>min</item>
+        <item>h</item>
+    </string-array>
+</resources>

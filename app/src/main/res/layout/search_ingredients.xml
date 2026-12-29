@@ -1,0 +1,39 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView style="@style/SearchHeading" android:text="@string/search_ingredients" />
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/search_source" android:layout_width="match_parent"
+        android:layout_height="wrap_content" app:singleSelection="true"
+        app:selectionRequired="true" app:chipSpacingHorizontal="4dp">
+        <com.google.android.material.chip.Chip android:id="@+id/search_any"
+            style="@style/IngredientSource" android:text="@string/search_any" />
+        <com.google.android.material.chip.Chip android:id="@+id/search_manual"
+            style="@style/IngredientSource" android:text="@string/search_manual" />
+        <com.google.android.material.chip.Chip android:id="@+id/search_pantry"
+            style="@style/IngredientSource" android:text="@string/search_pantry" />
+    </com.google.android.material.chip.ChipGroup>
+    <LinearLayout android:id="@+id/search_inventory" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <TextView android:id="@+id/search_selected" style="@style/HomeText"
+            android:maxLines="3" android:ellipsize="end" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/search_choose" style="@style/CatalogLink"
+            android:textColor="@color/profile_accent" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView style="@style/HomeText" android:layout_width="0dp" android:layout_weight="1"
+                android:text="@string/search_max_missing" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/search_less"
+                style="@style/CatalogLink" android:textColor="@color/profile_accent"
+                android:text="@string/search_minus" android:textSize="20sp" android:contentDescription="@string/search_less" />
+            <TextView android:id="@+id/search_limit" style="@style/SearchTitle"
+                android:minWidth="30dp" android:gravity="center" android:accessibilityLiveRegion="polite" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/search_more"
+                style="@style/CatalogLink" android:textColor="@color/profile_accent"
+                android:text="@string/search_plus" android:textSize="20sp" android:contentDescription="@string/search_more" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -43,6 +43,8 @@ public final class WebRecipes {
                         recipe.amounts.put(id, xml.getAttributeValue(null, "amount"));
                         break;
                     case "step":
+                        String method = label(resources, xml, "method");
+                        if (!recipe.preparations.contains(method)) recipe.preparations.add(method);
                         recipe.steps.put(xml.getAttributeValue(null, "title"), xml.getAttributeValue(null, "body"));
                         break;
                     case "allergen":

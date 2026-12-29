@@ -48,6 +48,8 @@ public final class HomeFragment extends Fragment {
         model = new ViewModelProvider(this).get(HomeViewModel.class);
         model.section = navigation.homeSection;
         gridWidth = 0;
+        root.findViewById(R.id.search_query).setOnClickListener(v -> navigation.openSearch(false));
+        root.findViewById(R.id.search_filters).setOnClickListener(v -> navigation.openSearch(true));
         root.findViewById(R.id.home_history).setOnClickListener(this::history);
         root.findViewById(R.id.home_retry).setOnClickListener(v -> {
             model.stop();

@@ -35,7 +35,11 @@ public final class HomeViewModel extends AndroidViewModel {
         return visibility.get(recipe.id) == Visibility.VISIBLE;
     }
     final Map<String, String> ingredients = new HashMap<>();
-    Set<String> pantry;
+    List<HomeRecipe> recipes() { return recipes; }
+
+    boolean loaded() { return visibility.size() == recipes.size(); }
+
+    Set<String> pantry = new HashSet<>();
     Set<String> planned;
     Section section = Section.POPULAR;
 
